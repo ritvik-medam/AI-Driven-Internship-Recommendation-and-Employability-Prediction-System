@@ -1,7 +1,7 @@
 // ==========================================================================
 // CUSTOM GLASSMORPHIC TOAST NOTIFICATION SYSTEM & ALERT OVERRIDE
 // ==========================================================================
-(function() {
+(function () {
     let container = null;
 
     function ensureContainer() {
@@ -12,24 +12,24 @@
         }
     }
 
-    window.showToast = function(message, type = 'info') {
+    window.showToast = function (message, type = 'info') {
         ensureContainer();
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
-        
+
         let iconClass = 'fa-info-circle';
         if (type === 'success') iconClass = 'fa-check-circle';
         else if (type === 'error') iconClass = 'fa-exclamation-circle';
         else if (type === 'warning') iconClass = 'fa-triangle-exclamation';
-        
+
         toast.innerHTML = `
             <i class="fas ${iconClass} toast-icon" style="color: var(--accent-${type === 'info' ? 'blue' : type === 'success' ? 'green' : type === 'error' ? 'red' : 'yellow'});"></i>
             <div class="toast-message">${message}</div>
             <button class="toast-close" onclick="this.parentElement.remove()"><i class="fas fa-xmark"></i></button>
         `;
-        
+
         container.appendChild(toast);
-        
+
         // Auto remove after 5 seconds
         setTimeout(() => {
             if (toast.parentElement) {
@@ -40,7 +40,7 @@
     };
 
     // Override default window.alert with custom glassmorphic toast
-    window.alert = function(message) {
+    window.alert = function (message) {
         let type = 'info';
         const msgLower = String(message).toLowerCase();
         if (msgLower.includes('success') || msgLower.includes('complete') || msgLower.includes('sync') || msgLower.includes('verified') || msgLower.includes('added') || msgLower.includes('created')) {
@@ -63,14 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const tabLoginBtn = document.getElementById('tab-login-btn');
     const tabSignupBtn = document.getElementById('tab-signup-btn');
     const logoutBtn = document.getElementById('logout-btn');
-
-    // Theme initialization
-    const savedInitialTheme = localStorage.getItem('theme');
-    if (savedInitialTheme === 'light') {
-        document.body.classList.add('theme-light');
-    } else {
-        document.body.classList.remove('theme-light');
-    }
 
     // Session headers
     const sessionUsername = document.getElementById('session-username');
@@ -165,6 +157,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let marketSectorsChart = null;
     let marketSalaryChart = null;
     let candidateCompareChart = null;
+    let candidateCompareBarChart = null;
+    let xaiAttributionChart = null;
+    let xaiGlobalRadarChart = null;
 
     function getChartThemeColors() {
         const isLight = document.body.classList.contains('theme-light');
@@ -193,7 +188,10 @@ document.addEventListener('DOMContentLoaded', () => {
             interviewTrendChart,
             marketSectorsChart,
             marketSalaryChart,
-            candidateCompareChart
+            candidateCompareChart,
+            candidateCompareBarChart,
+            xaiAttributionChart,
+            xaiGlobalRadarChart
         ];
 
         allCharts.forEach(chart => {
@@ -305,7 +303,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gain.connect(ctx.destination);
             osc.start();
             osc.stop(ctx.currentTime + 0.04);
-        } catch(e) {}
+        } catch (e) { }
     }
 
     function playSuccessChime() {
@@ -327,7 +325,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 osc.start(startTime);
                 osc.stop(startTime + 0.35);
             });
-        } catch(e) {}
+        } catch (e) { }
     }
 
     function playBoostSound() {
@@ -346,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gain.connect(ctx.destination);
             osc.start();
             osc.stop(ctx.currentTime + 0.18);
-        } catch(e) {}
+        } catch (e) { }
     }
 
     const soundToggleBtn = document.getElementById('sound-fx-toggle-btn');
@@ -486,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const lowerStudentSkills = (studentSkills || []).map(s => s.toLowerCase());
 
         // Filter out skills the student already possesses
-        const availablePool = SIMULATION_SKILL_POOL.filter(item => 
+        const availablePool = SIMULATION_SKILL_POOL.filter(item =>
             !lowerStudentSkills.some(sk => sk.includes(item.skillKey) || item.skillKey.includes(sk))
         );
 
@@ -593,7 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const sClean = sk.toLowerCase();
                 const matchedBase = currentStudentSkills.some(s => s === sClean || s.includes(sClean) || sClean.includes(s));
                 const matchedSim = !matchedBase && [...simulatedActiveSkills].some(s => s === sClean || s.includes(sClean) || sClean.includes(s));
-                
+
                 if (matchedBase) matchedBaseCount++;
                 if (matchedSim) matchedSimCount++;
 
@@ -626,7 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 1. Text Search Filter
         if (currentSearchTerm.trim() !== '') {
             const term = currentSearchTerm.toLowerCase();
-            processed = processed.filter(item => 
+            processed = processed.filter(item =>
                 item.title.toLowerCase().includes(term) ||
                 item.company.toLowerCase().includes(term) ||
                 item.required_skills.toLowerCase().includes(term) ||
@@ -711,34 +709,29 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const isSaved = savedInternshipIds.has(rec.id);
-            const scoreBadgeHTML = rec.isBoosted 
+            const scoreBadgeHTML = rec.isBoosted
                 ? `<span class="score-badge boosted" title="Boosted by What-If Simulator!"><i class="fas fa-bolt"></i> ${rec.effectiveScore}%</span>`
                 : `<span class="score-badge">${rec.effectiveScore}%</span>`;
 
             tr.innerHTML = `
                 <td style="font-weight: 600;">
-                    <div style="font-size: 0.95rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.4rem;">
+                    <div style="font-size: 0.95rem; color: #fff; display: flex; align-items: center; gap: 0.4rem;">
                         ${rec.title}
                     </div>
-                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.4rem; margin-top: 0.15rem;">
-                        <i class="fas fa-building" style="font-size: 0.75rem;"></i>
-                        <span class="company-dossier-link" data-company="${rec.company}" style="cursor: pointer; text-decoration: underline; color: var(--accent-blue);" title="View Company Placement Dossier">${rec.company}</span>
-                        <span class="company-intel-btn" data-company="${rec.company}" style="font-size: 0.65rem; background: rgba(0, 210, 255, 0.12); color: var(--accent-blue); padding: 1px 6px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;" title="Company Placement Dossier"><i class="fas fa-shield-halved"></i> Intel</span>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.35rem; margin-top: 0.15rem;">
+                        <i class="fas fa-building" style="font-size: 0.75rem;"></i> ${rec.company}
                     </div>
                 </td>
                 <td>${scoreBadgeHTML}</td>
                 <td><div style="display: flex; flex-wrap: wrap; gap: 0.25rem;">${skillsHTML}</div></td>
                 <td>
-                    <div style="font-size: 0.8rem; color: var(--text-primary);"><i class="fas fa-map-marker-alt" style="color: var(--accent-blue);"></i> ${rec.location}</div>
+                    <div style="font-size: 0.8rem; color: #fff;"><i class="fas fa-map-marker-alt" style="color: var(--accent-blue);"></i> ${rec.location}</div>
                     <div style="font-size: 0.75rem; color: var(--accent-green); margin-top: 0.15rem;"><i class="fas fa-wallet"></i> ${rec.stipend}</div>
                 </td>
                 <td>
-                    <div style="display: flex; align-items: center; gap: 0.35rem;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem;">
                         <button class="btn-bookmark ${isSaved ? 'saved' : ''}" data-id="${rec.id}" title="${isSaved ? 'Remove from Saved' : 'Save Internship'}">
                             <i class="${isSaved ? 'fas' : 'far'} fa-star"></i>
-                        </button>
-                        <button class="btn-secondary tailor-resume-btn" data-id="${rec.id}" data-company="${rec.company}" data-role="${rec.title}" data-skills="${rec.required_skills}" title="1-Click Tailor Resume for this Internship" style="padding: 0.35rem 0.55rem; font-size: 0.75rem; border-radius: 6px;">
-                            <i class="fas fa-wand-magic-sparkles" style="color: var(--accent-purple);"></i> Tailor
                         </button>
                         <button class="btn-primary apply-btn" data-id="${rec.id}" data-score="${rec.effectiveScore}">
                             <i class="fas fa-paper-plane"></i> Apply
@@ -780,22 +773,6 @@ document.addEventListener('DOMContentLoaded', () => {
         recomTableBody.querySelectorAll('.apply-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 applyForInternship(btn, btn.dataset.id, btn.dataset.score);
-            });
-        });
-
-        // Wire Company Dossier Links
-        recomTableBody.querySelectorAll('.company-dossier-link, .company-intel-btn').forEach(el => {
-            el.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openCompanyDossier(el.dataset.company);
-            });
-        });
-
-        // Wire Tailor Resume Buttons
-        recomTableBody.querySelectorAll('.tailor-resume-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                openTailorResume(btn.dataset.company, btn.dataset.role, btn.dataset.skills);
             });
         });
     }
@@ -915,7 +892,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const userName = currentUserSession ? currentUserSession.name : 'Ritvik Medam';
                 const userEmail = currentUserSession ? currentUserSession.email : 'student@university.edu';
-                
+
                 // Initials
                 const initials = userName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || 'ST';
                 const avatarEl = document.getElementById('passport-avatar-initials');
@@ -931,8 +908,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const scoreEl = document.getElementById('passport-score');
                 if (scoreEl) scoreEl.textContent = `${score}%`;
 
-                const cgpa = (latestStudentAnalysis && latestStudentAnalysis.student_profile) 
-                    ? latestStudentAnalysis.student_profile.cgpa 
+                const cgpa = (latestStudentAnalysis && latestStudentAnalysis.student_profile)
+                    ? latestStudentAnalysis.student_profile.cgpa
                     : '8.45';
                 const cgpaEl = document.getElementById('passport-cgpa');
                 if (cgpaEl) cgpaEl.textContent = cgpa;
@@ -951,8 +928,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Skills tags
                 const skillsTagsContainer = document.getElementById('passport-skills-tags');
                 const skillsCountEl = document.getElementById('passport-skills-count');
-                const skills = (latestStudentAnalysis && latestStudentAnalysis.student_profile) 
-                    ? latestStudentAnalysis.student_profile.skills 
+                const skills = (latestStudentAnalysis && latestStudentAnalysis.student_profile)
+                    ? latestStudentAnalysis.student_profile.skills
                     : ['Python', 'Machine Learning', 'Docker', 'AWS Cloud', 'React', 'SQL', 'Git'];
 
                 if (skillsCountEl) skillsCountEl.textContent = `${skills.length} Skills`;
@@ -1009,9 +986,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (printBtn) {
             printBtn.addEventListener('click', () => {
-                window.print();
+                runScopedPrint('printing-passport');
             });
         }
+    }
+
+    function runScopedPrint(bodyClass, onAfterPrint) {
+        document.body.classList.add(bodyClass);
+        const cleanup = () => {
+            document.body.classList.remove(bodyClass);
+            if (typeof onAfterPrint === 'function') onAfterPrint();
+            window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        window.print();
     }
 
     // ----------------- Auth State Checks -----------------
@@ -1041,11 +1029,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         sessionUsername.textContent = user.name;
         sessionUserrole.textContent = user.role === 'university' ? 'University Director' : `${user.role} workspace`;
-        const avatarEl = document.getElementById('sidebar-user-avatar');
-        if (avatarEl && user.name) {
-            const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-            avatarEl.textContent = initials || 'ST';
-        }
 
         // Reset menu & tab displays
         studentMenu.style.display = 'none';
@@ -1071,7 +1054,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelector('.menu-btn[data-tab="employer-panel"]').classList.add('active');
             document.getElementById('employer-panel').classList.add('active');
             fetchRecruiterCandidates();
-            startNotificationPolling();
         } else if (user.role === 'university') {
             universityMenu.style.display = 'flex';
             document.querySelector('.menu-btn[data-tab="university-panel"]').classList.add('active');
@@ -1282,20 +1264,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     div.className = 'resume-history-item';
                     const isActive = item.is_active || item.id === analysis.resume_id;
                     div.style.cssText = `display:flex; align-items:center; justify-content:space-between; padding:0.45rem 0.65rem; background:rgba(255,255,255,0.03); border:1px solid ${isActive ? 'var(--accent-blue)' : 'rgba(255,255,255,0.08)'}; border-radius:6px; font-size:0.75rem;`;
-                    
+
                     const friendlyDate = formatFriendlyDate(item.uploaded_at);
                     const scoreBadge = item.employability_score ? `<span class="score-badge" style="font-size:0.65rem; padding:0.1rem 0.35rem;">${item.employability_score}%</span>` : '';
-                    
+
                     div.innerHTML = `
                         <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:60%;">
-                            <div style="font-weight:600; color: var(--text-primary); overflow:hidden; text-overflow:ellipsis;" title="${item.original_filename}">${item.original_filename}</div>
+                            <div style="font-weight:600; color:#fff; overflow:hidden; text-overflow:ellipsis;" title="${item.original_filename}">${item.original_filename}</div>
                             <div style="font-size:0.65rem; color:var(--text-secondary);">${friendlyDate} &bull; ${scoreBadge}</div>
                         </div>
                         <div style="display:flex; align-items:center; gap:0.35rem;">
-                            ${isActive ? 
-                                `<span style="color:var(--accent-green); font-size:0.7rem; font-weight:600;"><i class="fas fa-check-circle"></i> Active</span>` :
-                                `<button class="btn-secondary btn-switch-resume" data-id="${item.id}" style="padding:0.2rem 0.45rem; font-size:0.68rem; cursor:pointer;"><i class="fas fa-arrows-rotate"></i> Use</button>`
-                            }
+                            ${isActive ?
+                            `<span style="color:var(--accent-green); font-size:0.7rem; font-weight:600;"><i class="fas fa-check-circle"></i> Active</span>` :
+                            `<button class="btn-secondary btn-switch-resume" data-id="${item.id}" style="padding:0.2rem 0.45rem; font-size:0.68rem; cursor:pointer;"><i class="fas fa-arrows-rotate"></i> Use</button>`
+                        }
                             <a href="/api/student/resume/download/${item.id}" target="_blank" class="btn-secondary" style="padding:0.2rem 0.45rem; font-size:0.68rem; text-decoration:none;" title="Download Original"><i class="fas fa-download"></i></a>
                         </div>
                     `;
@@ -1378,6 +1360,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 fetchMarketInsights();
             } else if (targetId === 'mock-coding-panel') {
                 fetchSandboxProblem();
+            } else if (targetId === 'what-if-simulator-panel') {
+                initWhatIfSimulator();
+            } else if (targetId === 'xai-ats-panel') {
+                initXaiInspector();
             }
 
             if (window.speechSynthesis) {
@@ -1531,18 +1517,18 @@ document.addEventListener('DOMContentLoaded', () => {
     uploadZone.addEventListener('dragover', (e) => {
         e.preventDefault();
         uploadZone.style.borderColor = 'var(--accent-blue)';
-        uploadZone.style.background = 'rgba(0, 242, 254, 0.05)';
+        uploadZone.style.background = 'var(--accent-blue-subtle)';
     });
 
     uploadZone.addEventListener('dragleave', () => {
-        uploadZone.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-        uploadZone.style.background = 'rgba(255, 255, 255, 0.01)';
+        uploadZone.style.borderColor = '';
+        uploadZone.style.background = '';
     });
 
     uploadZone.addEventListener('drop', (e) => {
         e.preventDefault();
-        uploadZone.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-        uploadZone.style.background = 'rgba(255, 255, 255, 0.01)';
+        uploadZone.style.borderColor = '';
+        uploadZone.style.background = '';
 
         if (e.dataTransfer.files.length > 0) {
             resumeInput.files = e.dataTransfer.files;
@@ -1739,7 +1725,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     triggerConfetti();
                     playSuccessChime();
                     showToast('Application successfully submitted! Recruiter notified.', 'success');
-                    fetchNotifications();
                 } else {
                     button.disabled = false;
                     button.innerHTML = '<i class="fas fa-paper-plane"></i> Apply';
@@ -1753,72 +1738,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
-    // ----------------- Mock Interview Video/Audio Studio -----------------
-    let waveformAnimId = null;
-    function drawWaveform(isActive) {
-        const canvas = document.getElementById('interview-waveform-canvas');
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const width = canvas.width;
-        const height = canvas.height;
-
-        let phase = 0;
-        function render() {
-            ctx.clearRect(0, 0, width, height);
-            const isDark = document.body.classList.contains('theme-dark') || !document.body.classList.contains('theme-light');
-            ctx.fillStyle = isDark ? 'rgba(0, 242, 254, 0.04)' : 'rgba(0, 0, 0, 0.04)';
-            ctx.fillRect(0, 0, width, height);
-
-            const bars = 22;
-            const barWidth = 4;
-            const spacing = (width - bars * barWidth) / (bars + 1);
-
-            for (let i = 0; i < bars; i++) {
-                let h = 3;
-                if (isActive) {
-                    h = Math.abs(Math.sin(phase + i * 0.4)) * 14 + Math.random() * 5 + 3;
-                }
-                h = Math.max(3, Math.min(height - 4, h));
-                const x = spacing + i * (barWidth + spacing);
-                const y = (height - h) / 2;
-                ctx.fillStyle = isActive ? '#00d2ff' : (isDark ? 'rgba(255, 255, 255, 0.18)' : 'rgba(0, 0, 0, 0.18)');
-                ctx.beginPath();
-                if (ctx.roundRect) {
-                    ctx.roundRect(x, y, barWidth, h, 2);
-                } else {
-                    ctx.rect(x, y, barWidth, h);
-                }
-                ctx.fill();
-            }
-            phase += 0.25;
-            if (isActive) {
-                waveformAnimId = requestAnimationFrame(render);
-            }
-        }
-        if (waveformAnimId) cancelAnimationFrame(waveformAnimId);
-        render();
-    }
-    // Initial static waveform
-    setTimeout(() => drawWaveform(false), 300);
-
-    function analyzeSpeechPaceAndFillers(text) {
-        if (!text) return;
-        const words = text.trim().split(/\s+/).filter(Boolean);
-        const fillerPatterns = /\b(um|uh|like|actually|basically|literally|you know|sort of|kind of)\b/gi;
-        const matches = text.match(fillerPatterns) || [];
-        const fillerCount = matches.length;
-
-        const estWpm = Math.min(210, Math.max(90, Math.round(words.length * 7.5)));
-
-        const paceEl = document.getElementById('speaking-pace-badge');
-        const fillerEl = document.getElementById('filler-words-badge');
-        if (paceEl) paceEl.innerHTML = `<i class="fas fa-gauge-simple" style="color: var(--accent-blue);"></i> Pace: ${estWpm} WPM`;
-        if (fillerEl) {
-            const color = fillerCount > 3 ? '#ff4d4f' : (fillerCount > 0 ? '#f5a623' : 'var(--accent-green)');
-            fillerEl.innerHTML = `<i class="fas fa-shield" style="color: ${color};"></i> Filler: ${fillerCount}`;
-        }
-    }
-
+    // ----------------- Mock Interview Terminal -----------------
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
         recognition = new SpeechRecognition();
@@ -1829,32 +1749,24 @@ document.addEventListener('DOMContentLoaded', () => {
         recognition.onstart = () => {
             isRecordingInput = true;
             micBtn.classList.add('recording');
-            terminalInput.placeholder = "Listening... Speak your response clearly.";
-            drawWaveform(true);
-            const speakingStatus = document.getElementById('ai-speaking-status');
-            if (speakingStatus) speakingStatus.innerHTML = '<i class="fas fa-microphone" style="color: #ff4d4f; margin-right: 0.25rem;"></i>Listening to Candidate...';
+            terminalInput.placeholder = "Listening... Speak your answer clearly.";
         };
 
         recognition.onresult = (e) => {
             terminalInput.value = e.results[0][0].transcript;
-            analyzeSpeechPaceAndFillers(terminalInput.value);
         };
 
         recognition.onend = () => {
             isRecordingInput = false;
             micBtn.classList.remove('recording');
-            terminalInput.placeholder = "Speak into microphone or type your technical answer here...";
-            drawWaveform(false);
-            const speakingStatus = document.getElementById('ai-speaking-status');
-            if (speakingStatus) speakingStatus.innerHTML = '<i class="fas fa-circle-check" style="color: var(--accent-green); margin-right: 0.25rem;"></i>Evaluator Standing By';
+            terminalInput.placeholder = "Type your answer here...";
         };
 
         recognition.onerror = (e) => {
             console.error("STT Error:", e.error);
             isRecordingInput = false;
             micBtn.classList.remove('recording');
-            terminalInput.placeholder = "Speak into microphone or type your technical answer here...";
-            drawWaveform(false);
+            terminalInput.placeholder = "Type your answer here...";
         };
     } else {
         micBtn.style.display = 'none';
@@ -1866,7 +1778,6 @@ document.addEventListener('DOMContentLoaded', () => {
         isVoiceOutputEnabled = speakerBtn.classList.contains('active');
         if (!isVoiceOutputEnabled && window.speechSynthesis) {
             window.speechSynthesis.cancel();
-            drawWaveform(false);
         }
     });
 
@@ -1914,20 +1825,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!selectedVoice) selectedVoice = voices.find(v => v.lang.includes('en'));
         if (selectedVoice) utterance.voice = selectedVoice;
 
-        utterance.rate = 0.92;
+        utterance.rate = 0.90;
         utterance.pitch = 1.0;
         utterance.volume = 1.0;
-
-        utterance.onstart = () => {
-            drawWaveform(true);
-            const speakingStatus = document.getElementById('ai-speaking-status');
-            if (speakingStatus) speakingStatus.innerHTML = '<i class="fas fa-volume-high" style="color: var(--accent-blue); margin-right: 0.25rem;"></i>AI Evaluator Speaking';
-        };
-        utterance.onend = () => {
-            drawWaveform(false);
-            const speakingStatus = document.getElementById('ai-speaking-status');
-            if (speakingStatus) speakingStatus.innerHTML = '<i class="fas fa-circle-check" style="color: var(--accent-green); margin-right: 0.25rem;"></i>Evaluator Standing By';
-        };
 
         window.speechSynthesis.speak(utterance);
     }
@@ -1938,12 +1838,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         interviewRole = roleSelect.value;
         startInterviewBtn.disabled = true;
-        startInterviewBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Initializing Call...';
+        startInterviewBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Starting Round...';
 
         terminalBody.innerHTML = `
-            <div class="interview-bubble ai-bubble" style="background: rgba(0, 242, 254, 0.06); border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 12px 12px 12px 2px; padding: 0.85rem 1rem; align-self: flex-start; max-width: 88%;">
-                <div style="font-size:0.72rem; font-weight:700; color:var(--accent-blue); margin-bottom:0.25rem;"><i class="fas fa-robot"></i> System Coordinator</div>
-                <div style="font-size:0.85rem; color:var(--text-primary);"><i class="fas fa-spinner fa-spin" style="margin-right: 0.35rem;"></i> Connecting to Technical Evaluator Studio for <strong>${interviewRole}</strong>...</div>
+            <div class="terminal-line">
+                <span class="terminal-system-msg">[SYSTEM] Starting technical assessment framework for ${interviewRole}...</span>
+            </div>
+            <div class="terminal-line">
+                <span class="terminal-system-msg">[SYSTEM] Fetching candidate details: ${currentUserSession.name}...</span>
             </div>
         `;
 
@@ -1957,30 +1859,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 isInterviewRunning = true;
                 isWaitingForNext = false;
                 isInterviewFinished = false;
-                terminalSubmitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+                terminalSubmitBtn.innerHTML = '<i class="fas fa-share"></i> Send';
 
                 currentQuestionIndex = data.question_index;
-                startInterviewBtn.innerHTML = '<i class="fas fa-headset"></i> In Session...';
-
-                const qCounter = document.getElementById('interview-question-counter');
-                if (qCounter) {
-                    qCounter.className = 'badge-readiness high';
-                    qCounter.textContent = `Question ${data.question_index + 1} of 3`;
-                }
-
-                const statusBadge = document.getElementById('interview-status-badge');
-                if (statusBadge) {
-                    statusBadge.className = 'badge-readiness high';
-                    statusBadge.innerHTML = '<span class="pulse-dot"></span> Live Call Active';
-                }
+                startInterviewBtn.innerHTML = '<i class="fas fa-headset"></i> Interviewing...';
 
                 terminalInput.disabled = false;
                 terminalSubmitBtn.disabled = false;
                 if (recognition) micBtn.disabled = false;
-                terminalInput.placeholder = "Speak into microphone or type your technical answer here...";
+                terminalPromptStr.textContent = `${currentUserSession.name.toLowerCase().replace(' ', '')}@rvuniversity:~$`;
                 terminalInput.focus();
 
-                terminalBody.innerHTML = '';
                 appendTerminalLine('AI Coach', data.question);
                 speakQuestion(data.question);
                 currentQuestionText = data.question;
@@ -2005,31 +1894,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 terminalInput.disabled = true;
                 terminalSubmitBtn.disabled = true;
                 if (recognition) micBtn.disabled = true;
-
-                const qCounter = document.getElementById('interview-question-counter');
-                if (qCounter) {
-                    qCounter.className = 'badge-readiness high';
-                    qCounter.textContent = 'Assessment Finished';
-                }
-
-                const statusBadge = document.getElementById('interview-status-badge');
-                if (statusBadge) {
-                    statusBadge.className = 'badge-readiness medium';
-                    statusBadge.innerHTML = '<i class="fas fa-check"></i> Session Recorded';
-                }
-
-                const speakingStatus = document.getElementById('ai-speaking-status');
-                if (speakingStatus) {
-                    speakingStatus.innerHTML = '<i class="fas fa-circle-check" style="color: var(--accent-green); margin-right: 0.25rem;"></i>Evaluator Standing By';
-                }
+                terminalPromptStr.textContent = 'guest@rvuniversity:~$';
 
                 const finishMsg = document.createElement('div');
-                finishMsg.className = 'interview-bubble ai-bubble';
-                finishMsg.style.cssText = 'background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px 12px 12px 2px; padding: 0.85rem 1rem; align-self: flex-start; max-width: 88%;';
-                finishMsg.innerHTML = `
-                    <div style="font-size:0.72rem; font-weight:700; color:var(--accent-green); margin-bottom:0.25rem;"><i class="fas fa-circle-check"></i> Session Completed</div>
-                    <div style="font-size:0.86rem; color:var(--text-primary); line-height:1.5;">Technical assessment completed successfully! Your evaluation scores and feedback have been recorded to your verified profile.</div>
-                `;
+                finishMsg.className = 'terminal-line';
+                finishMsg.innerHTML = `<span class="terminal-system-msg">[SYSTEM] Assessment round completed successfully! grades synced to databases.</span>`;
                 terminalBody.appendChild(finishMsg);
                 speakQuestion("Interview completed. Your grades have been recorded.");
                 replayBtn.disabled = true;
@@ -2037,7 +1906,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 isWaitingForNext = false;
                 isInterviewFinished = false;
-                terminalSubmitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+                terminalSubmitBtn.innerHTML = '<i class="fas fa-share"></i> Send';
             } else {
                 // Progress
                 isWaitingForNext = false;
@@ -2047,17 +1916,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 terminalInput.value = '';
                 terminalInput.focus();
 
-                const qCounter = document.getElementById('interview-question-counter');
-                if (qCounter) {
-                    qCounter.textContent = `Question ${currentQuestionIndex + 1} of 3`;
-                }
-
                 appendTerminalLine('AI Coach', nextQuestionText);
                 speakQuestion(nextQuestionText);
                 currentQuestionText = nextQuestionText;
                 replayBtn.disabled = false;
 
-                terminalSubmitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit';
+                terminalSubmitBtn.innerHTML = '<i class="fas fa-share"></i> Send';
             }
             terminalBody.scrollTop = terminalBody.scrollHeight;
             return;
@@ -2067,7 +1931,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!text) return;
 
         if (window.speechSynthesis) window.speechSynthesis.cancel();
-        drawWaveform(false);
 
         appendTerminalLine('You', text);
         terminalInput.value = '';
@@ -2077,13 +1940,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (recognition) micBtn.disabled = true;
 
         const typingEl = document.createElement('div');
-        typingEl.className = 'interview-bubble ai-bubble';
+        typingEl.className = 'terminal-line';
         typingEl.id = 'terminal-typing';
-        typingEl.style.cssText = 'background: rgba(0, 242, 254, 0.06); border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 12px 12px 12px 2px; padding: 0.85rem 1rem; align-self: flex-start; max-width: 88%;';
-        typingEl.innerHTML = `
-            <div style="font-size:0.72rem; font-weight:700; color:var(--accent-blue); margin-bottom:0.25rem;"><i class="fas fa-robot"></i> AI Talent Evaluator</div>
-            <div style="font-size:0.85rem; color:var(--text-secondary);"><i class="fas fa-spinner fa-spin" style="margin-right: 0.35rem;"></i> Evaluating technical accuracy, depth & delivery clarity...</div>
-        `;
+        typingEl.innerHTML = `<span class="terminal-system-msg">[AI Coach is evaluating technical accuracy & filler word density...]</span>`;
         terminalBody.appendChild(typingEl);
         terminalBody.scrollTop = terminalBody.scrollHeight;
 
@@ -2100,21 +1959,19 @@ document.addEventListener('DOMContentLoaded', () => {
         })
             .then(res => res.json())
             .then(data => {
-                const typingObj = document.getElementById('terminal-typing');
-                if (typingObj) typingObj.remove();
+                document.getElementById('terminal-typing').remove();
 
                 // Print Score Card
                 const scoreCard = document.createElement('div');
                 scoreCard.className = 'terminal-score-card';
-                scoreCard.style.cssText = 'background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.85rem 1rem; margin: 0.5rem 0;';
                 scoreCard.innerHTML = `
-                    <div style="font-weight: 700; color: var(--accent-blue); margin-bottom: 0.4rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
-                        <span style="font-size: 0.82rem;"><i class="fas fa-circle-check" style="color: var(--accent-green);"></i> Technical Depth: <strong>${data.technical_score}/100</strong></span>
-                        <span style="color: var(--accent-purple); font-size: 0.82rem;"><i class="fas fa-volume-high"></i> Articulation: <strong>${data.communication_score}/100</strong></span>
-                    </div>
-                    <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;"><strong style="color: var(--text-primary);">Evaluator Critique:</strong> ${data.feedback}</div>
-                    <div style="font-size: 0.78rem; color: var(--accent-green); line-height: 1.4; margin-top: 0.35rem;"><strong style="color: var(--text-primary);">Target Ideal Response:</strong> ${data.model_answer}</div>
-                `;
+                <div style="font-weight:600; color: var(--accent-blue); margin-bottom: 0.25rem; display:flex; justify-content:space-between;">
+                    <span><i class="fas fa-circle-check"></i> TECHNICAL ACCURACY: ${data.technical_score}/100</span>
+                    <span style="color:var(--accent-purple);"><i class="fas fa-volume-high"></i> DELIVERY CLARITY: ${data.communication_score}/100</span>
+                </div>
+                <div style="font-size:0.8rem; color: var(--text-secondary); line-height: 1.4;"><span style="color:#fff; font-weight:500;">Critique & Grammar:</span> ${data.feedback}</div>
+                <div style="font-size:0.8rem; color: var(--text-secondary); line-height: 1.4; margin-top:0.25rem;"><span style="color:#00f5a0; font-weight:500;">Model Answer:</span> ${data.model_answer}</div>
+            `;
                 terminalBody.appendChild(scoreCard);
 
                 if (data.is_finished) {
@@ -2139,28 +1996,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function appendTerminalLine(sender, text) {
-        const bubble = document.createElement('div');
+        const line = document.createElement('div');
+        line.className = 'terminal-line';
         if (sender === 'You') {
-            bubble.className = 'interview-bubble user-bubble';
-            bubble.style.cssText = 'background: rgba(155, 81, 224, 0.08); border: 1px solid rgba(155, 81, 224, 0.25); border-radius: 12px 12px 2px 12px; padding: 0.85rem 1rem; align-self: flex-end; max-width: 85%;';
-            bubble.innerHTML = `
-                <div style="font-size:0.72rem; font-weight:700; color:var(--accent-purple); margin-bottom:0.25rem; display:flex; align-items:center; justify-content:flex-end; gap:0.35rem;">
-                    <span>${currentUserSession.name || 'Candidate'}</span> <i class="fas fa-user-circle"></i>
-                </div>
-                <div style="font-size:0.86rem; line-height:1.5; color:var(--text-primary); text-align:left;">${text}</div>
-            `;
-            analyzeSpeechPaceAndFillers(text);
+            line.innerHTML = `<span class="terminal-prompt">${currentUserSession.name.toLowerCase().replace(' ', '')}@rvuniversity:~$</span> <span style="color:#fff;">${text}</span>`;
         } else {
-            bubble.className = 'interview-bubble ai-bubble';
-            bubble.style.cssText = 'background: rgba(0, 242, 254, 0.06); border: 1px solid rgba(0, 242, 254, 0.2); border-radius: 12px 12px 12px 2px; padding: 0.85rem 1rem; align-self: flex-start; max-width: 88%;';
-            bubble.innerHTML = `
-                <div style="font-size:0.72rem; font-weight:700; color:var(--accent-blue); margin-bottom:0.25rem; display:flex; align-items:center; gap:0.35rem;">
-                    <i class="fas fa-robot"></i> <span>RVU Talent Evaluator</span>
-                </div>
-                <div style="font-size:0.86rem; line-height:1.5; color:var(--text-primary);">${text}</div>
-            `;
+            line.innerHTML = `<span style="color:var(--accent-purple); font-weight:600;">[AI Interviewer]</span> <span class="terminal-ai-text">${text}</span>`;
         }
-        terminalBody.appendChild(bubble);
+        terminalBody.appendChild(line);
         terminalBody.scrollTop = terminalBody.scrollHeight;
     }
 
@@ -2225,11 +2068,26 @@ document.addEventListener('DOMContentLoaded', () => {
                             </select>
                         </div>
                     </td>
+                    <td>
+                        <button class="btn-secondary btn-cand-dossier" style="padding: 0.25rem 0.55rem; font-size: 0.72rem; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;" data-email="${c.student_email}" data-intid="${c.internship_id}">
+                            <i class="fas fa-brain" style="color:var(--accent-purple);"></i> AI Dossier
+                        </button>
+                    </td>
                     <td style="color: var(--text-secondary); font-size: 0.8rem;">${date}</td>
                     <td>${resumeCol}</td>
                 `;
                     tableBody.appendChild(tr);
                 });
+
+                // Wire AI Dossier buttons
+                document.querySelectorAll('.btn-cand-dossier').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        openCandidateDossier(btn.dataset.email, btn.dataset.intid);
+                    });
+                });
+
+                // Fetch hiring funnel
+                fetchRecruiterFunnel();
 
                 // Wire individual checkbox listeners
                 document.querySelectorAll('.candidate-checkbox').forEach(cb => {
@@ -2349,6 +2207,22 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.target === transcriptModal) {
             transcriptModal.style.display = "none";
         }
+        const dossierModal = document.getElementById('candidate-fit-dossier-modal');
+        if (event.target === dossierModal) {
+            dossierModal.style.display = 'none';
+        }
+        const batchInviteModal = document.getElementById('batch-invite-email-modal');
+        if (event.target === batchInviteModal) {
+            batchInviteModal.style.display = 'none';
+        }
+        const naacModalEl = document.getElementById('naac-dossier-modal');
+        if (event.target === naacModalEl) {
+            naacModalEl.style.display = 'none';
+        }
+        const compareModalEl = document.getElementById('candidate-comparison-modal');
+        if (event.target === compareModalEl) {
+            compareModalEl.style.display = 'none';
+        }
     });
 
     function updateCandidateStatus(email, intId, statusVal) {
@@ -2376,7 +2250,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const labelsReadiness = Object.keys(data.employability_readiness_distribution);
                 const valuesReadiness = Object.values(data.employability_readiness_distribution);
 
-                const colors = getChartThemeColors();
                 const ctxReadiness = document.getElementById('readinessDistributionChart').getContext('2d');
                 if (readinessChart) readinessChart.destroy();
 
@@ -2405,7 +2278,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         plugins: {
                             legend: {
                                 position: 'bottom',
-                                labels: { color: colors.textColor, font: { family: 'Inter', size: 10, weight: '500' } }
+                                labels: { color: '#d0d8e5', font: { family: 'Inter', size: 10 } }
                             }
                         }
                     }
@@ -2423,8 +2296,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             {
                                 label: 'Current Placement Ratio (%)',
                                 data: fore.current_placement_y,
-                                borderColor: colors.cyanBorder,
-                                backgroundColor: colors.cyanBg,
+                                borderColor: 'rgba(0, 242, 254, 1)',
+                                backgroundColor: 'rgba(0, 242, 254, 0.1)',
                                 borderWidth: 2,
                                 fill: true,
                                 tension: 0.3
@@ -2432,7 +2305,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             {
                                 label: 'Forecasted Ratio (Revised Syllabus) (%)',
                                 data: fore.forecasted_placement_y,
-                                borderColor: colors.purpleBorder,
+                                borderColor: 'rgba(155, 81, 224, 1)',
                                 backgroundColor: 'transparent',
                                 borderWidth: 2,
                                 borderDash: [5, 5],
@@ -2447,21 +2320,24 @@ document.addEventListener('DOMContentLoaded', () => {
                         scales: {
                             x: {
                                 grid: { display: false },
-                                ticks: { color: colors.textColor, font: { family: 'Inter' } }
+                                ticks: { color: '#d0d8e5', font: { family: 'Inter' } }
                             },
                             y: {
-                                grid: { color: colors.gridColor },
-                                ticks: { color: colors.textColor, font: { family: 'Inter' }, stepSize: 20 }
+                                grid: { color: 'rgba(255, 255, 255, 0.05)' },
+                                ticks: { color: '#d0d8e5', font: { family: 'Inter' }, stepSize: 20 }
                             }
                         },
                         plugins: {
                             legend: {
                                 position: 'top',
-                                labels: { color: colors.textColor, font: { family: 'Inter', size: 10, weight: '500' } }
+                                labels: { color: '#d0d8e5', font: { family: 'Inter', size: 10 } }
                             }
                         }
                     }
                 });
+
+                fetchCurriculumGapAnalysis();
+                fetchAtRiskCohort();
             });
     }
 
@@ -2469,12 +2345,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ----------------- Feature 1: Skill Radar Chart -----------------
     function renderSkillRadarChart(recommendations) {
-        const container = document.getElementById('benchmark-matrix-container') || document.getElementById('radar-chart-container');
+        const container = document.getElementById('radar-chart-container');
         if (!recommendations || recommendations.length === 0) {
-            if (container) container.style.display = 'none';
+            container.style.display = 'none';
             return;
         }
-        if (container) container.style.display = 'grid';
+        container.style.display = 'block';
 
         // Extract all unique required skills from top 5 internships
         const allSkills = new Set();
@@ -2507,7 +2383,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return count / topRecs.length;
         });
 
-        const colors = getChartThemeColors();
         const ctx = document.getElementById('skillRadarChart').getContext('2d');
         if (skillRadarChart) skillRadarChart.destroy();
         skillRadarChart = new Chart(ctx, {
@@ -2518,19 +2393,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     {
                         label: 'Your Skills',
                         data: studentData,
-                        backgroundColor: colors.greenBg,
-                        borderColor: colors.greenBorder,
+                        backgroundColor: 'rgba(0, 245, 160, 0.15)',
+                        borderColor: 'rgba(0, 245, 160, 0.8)',
                         borderWidth: 2,
-                        pointBackgroundColor: colors.greenBorder,
+                        pointBackgroundColor: '#00f5a0',
                         pointRadius: 4
                     },
                     {
                         label: 'Required (Top Internships)',
                         data: requirementData,
-                        backgroundColor: colors.purpleBg,
-                        borderColor: colors.purpleBorder,
+                        backgroundColor: 'rgba(155, 81, 224, 0.12)',
+                        borderColor: 'rgba(155, 81, 224, 0.7)',
                         borderWidth: 2,
-                        pointBackgroundColor: colors.purpleBorder,
+                        pointBackgroundColor: '#9b51e0',
                         pointRadius: 4
                     }
                 ]
@@ -2542,51 +2417,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     r: {
                         beginAtZero: true,
                         max: 1,
-                        ticks: { display: false, stepSize: 0.25, backdropColor: 'transparent' },
-                        grid: { color: colors.gridColor },
-                        angleLines: { color: colors.angleLineColor },
-                        pointLabels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '600' } }
+                        ticks: { display: false, stepSize: 0.25 },
+                        grid: { color: 'rgba(255, 255, 255, 0.06)' },
+                        angleLines: { color: 'rgba(255, 255, 255, 0.06)' },
+                        pointLabels: { color: '#d0d8e5', font: { family: 'Inter', size: 11 } }
                     }
                 },
                 plugins: {
                     legend: {
                         position: 'bottom',
-                        labels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '600' }, padding: 20 }
+                        labels: { color: '#d0d8e5', font: { family: 'Inter', size: 11 }, padding: 20 }
                     }
                 }
             }
-        });
-    }
-
-    // Segmented Matrix Switcher Pill Toggle
-    const matrixToggleSkills = document.getElementById('matrix-toggle-skills');
-    const matrixToggleCohort = document.getElementById('matrix-toggle-cohort');
-    const matrixSkillsWrap = document.getElementById('matrix-skills-wrap');
-    const matrixCohortWrap = document.getElementById('matrix-cohort-wrap');
-
-    if (matrixToggleSkills && matrixToggleCohort) {
-        matrixToggleSkills.addEventListener('click', () => {
-            matrixToggleSkills.classList.add('active');
-            matrixToggleCohort.classList.remove('active');
-            matrixToggleSkills.style.background = 'var(--accent-blue)';
-            matrixToggleSkills.style.color = '#fff';
-            matrixToggleCohort.style.background = 'transparent';
-            matrixToggleCohort.style.color = 'var(--text-secondary)';
-            if (matrixSkillsWrap) matrixSkillsWrap.style.display = 'block';
-            if (matrixCohortWrap) matrixCohortWrap.style.display = 'none';
-            if (skillRadarChart) skillRadarChart.resize();
-        });
-
-        matrixToggleCohort.addEventListener('click', () => {
-            matrixToggleCohort.classList.add('active');
-            matrixToggleSkills.classList.remove('active');
-            matrixToggleCohort.style.background = 'var(--accent-blue)';
-            matrixToggleCohort.style.color = '#fff';
-            matrixToggleSkills.style.background = 'transparent';
-            matrixToggleSkills.style.color = 'var(--text-secondary)';
-            if (matrixCohortWrap) matrixCohortWrap.style.display = 'block';
-            if (matrixSkillsWrap) matrixSkillsWrap.style.display = 'none';
-            if (peerRadarChart) peerRadarChart.resize();
         });
     }
 
@@ -2689,7 +2532,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const techScores = data.map(d => d.technical_score);
                 const commScores = data.map(d => d.communication_score);
 
-                const colors = getChartThemeColors();
                 const ctx = document.getElementById('interviewTrendChart').getContext('2d');
                 if (interviewTrendChart) interviewTrendChart.destroy();
                 interviewTrendChart = new Chart(ctx, {
@@ -2700,32 +2542,32 @@ document.addEventListener('DOMContentLoaded', () => {
                             {
                                 label: 'Overall Score',
                                 data: avgScores,
-                                borderColor: colors.cyanBorder,
-                                backgroundColor: colors.cyanBg,
+                                borderColor: '#00f2fe',
+                                backgroundColor: 'rgba(0, 242, 254, 0.1)',
                                 borderWidth: 2.5,
                                 fill: true,
                                 tension: 0.4,
                                 pointRadius: 5,
-                                pointBackgroundColor: colors.cyanBorder
+                                pointBackgroundColor: '#00f2fe'
                             },
                             {
                                 label: 'Technical',
                                 data: techScores,
-                                borderColor: colors.greenBorder,
+                                borderColor: '#00f5a0',
                                 borderWidth: 2,
                                 tension: 0.4,
                                 pointRadius: 4,
-                                pointBackgroundColor: colors.greenBorder,
+                                pointBackgroundColor: '#00f5a0',
                                 fill: false
                             },
                             {
                                 label: 'Communication',
                                 data: commScores,
-                                borderColor: colors.purpleBorder,
+                                borderColor: '#9b51e0',
                                 borderWidth: 2,
                                 tension: 0.4,
                                 pointRadius: 4,
-                                pointBackgroundColor: colors.purpleBorder,
+                                pointBackgroundColor: '#9b51e0',
                                 fill: false
                             }
                         ]
@@ -2736,19 +2578,19 @@ document.addEventListener('DOMContentLoaded', () => {
                         scales: {
                             x: {
                                 grid: { display: false },
-                                ticks: { color: colors.textColor, font: { family: 'Inter' } }
+                                ticks: { color: '#d0d8e5', font: { family: 'Inter' } }
                             },
                             y: {
                                 min: 0,
                                 max: 100,
-                                grid: { color: colors.gridColor },
-                                ticks: { color: colors.textColor, font: { family: 'Inter' }, stepSize: 20 }
+                                grid: { color: 'rgba(255,255,255,0.05)' },
+                                ticks: { color: '#d0d8e5', font: { family: 'Inter' }, stepSize: 20 }
                             }
                         },
                         plugins: {
                             legend: {
                                 position: 'top',
-                                labels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '500' }, padding: 15 }
+                                labels: { color: '#d0d8e5', font: { family: 'Inter', size: 11 }, padding: 15 }
                             }
                         }
                     }
@@ -2759,176 +2601,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
     }
 
-    // ----------------- Feature 5: Real-Time Notifications Engine -----------------
+    // ----------------- Feature 5: Notifications -----------------
     let notifPollingInterval = null;
-    let notifEventSource = null;
-
-    function playNotifChime() {
-        try {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return;
-            const ctx = new AudioCtx();
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-            osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); // A5
-            gain.gain.setValueAtTime(0.12, ctx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + 0.35);
-        } catch (e) {
-            // Audio policy or silent
-        }
-    }
-
-    function showLiveNotifToast(n) {
-        const container = document.getElementById('live-notif-toast-container');
-        if (!container) return;
-
-        playNotifChime();
-
-        const toast = document.createElement('div');
-        toast.className = 'live-notif-toast';
-        const cat = (n.category || 'system').toLowerCase();
-
-        toast.innerHTML = `
-            <div class="notif-icon category-${cat}" style="width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0;">
-                <i class="fas ${n.icon || 'fa-bell'}"></i>
-            </div>
-            <div style="flex-grow:1; min-width:0;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.15rem;">
-                    <div style="font-size:0.84rem; font-weight:700; color:var(--text-primary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${n.title || 'Placement Notification'}</div>
-                    <span class="notif-pill ${cat}">${cat}</span>
-                </div>
-                <div style="font-size:0.78rem; color:var(--text-secondary); line-height:1.4;">${n.message}</div>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.35rem;">
-                    <span style="font-size:0.68rem; color:var(--text-secondary); opacity:0.8;">Just now</span>
-                    <span style="font-size:0.72rem; color:var(--accent-blue); font-weight:600;"><i class="fas fa-arrow-right"></i> Click to view</span>
-                </div>
-            </div>
-        `;
-
-        toast.addEventListener('click', () => {
-            handleNotificationClick(n);
-            toast.classList.add('hiding');
-            setTimeout(() => toast.remove(), 250);
-        });
-
-        container.appendChild(toast);
-
-        setTimeout(() => {
-            if (toast.parentElement) {
-                toast.classList.add('hiding');
-                setTimeout(() => toast.remove(), 250);
-            }
-        }, 6000);
-    }
-
-    function handleNotificationClick(n) {
-        // Mark as read immediately on server & locally
-        if (!n.is_read) {
-            fetch(`/api/notifications/${n.id}/read`, { method: 'POST' })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.unread_count !== undefined) {
-                        updateBadgeCount(data.unread_count);
-                    }
-                })
-                .catch(() => {});
-            n.is_read = 1;
-        }
-
-        // Close dropdown
-        const dropdown = document.getElementById('notif-dropdown');
-        if (dropdown) dropdown.style.display = 'none';
-
-        // Navigate to relevant section/tab
-        const actionTab = n.action_tab;
-        if (actionTab) {
-            const targetBtn = document.querySelector(`.menu-btn[data-tab="${actionTab}"]`);
-            if (targetBtn) {
-                targetBtn.click();
-            } else {
-                const tabEl = document.getElementById(actionTab);
-                if (tabEl) {
-                    document.querySelectorAll('.dashboard-panel').forEach(p => p.classList.remove('active'));
-                    document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
-                    tabEl.classList.add('active');
-                }
-            }
-        } else {
-            if (n.category === 'coding') {
-                const btn = document.querySelector('.menu-btn[data-tab="mock-coding"]');
-                if (btn) btn.click();
-            } else if (n.category === 'application') {
-                const btn = document.querySelector('.menu-btn[data-tab="my-applications"]');
-                if (btn) btn.click();
-            } else if (n.category === 'interview') {
-                const btn = document.querySelector('.menu-btn[data-tab="mock-interview"]');
-                if (btn) btn.click();
-            } else if (n.category === 'resume') {
-                const btn = document.querySelector('.menu-btn[data-tab="placement-matching"]');
-                if (btn) btn.click();
-            }
-        }
-    }
-
-    function initRealTimeNotifications() {
-        if (window.EventSource) {
-            try {
-                if (notifEventSource) notifEventSource.close();
-                notifEventSource = new EventSource('/api/notifications/stream');
-
-                notifEventSource.addEventListener('notification', (e) => {
-                    try {
-                        const notif = JSON.parse(e.data);
-                        if (notif) {
-                            showLiveNotifToast(notif);
-                            fetchNotifications();
-                        }
-                    } catch (err) {
-                        console.error('Error parsing SSE notification:', err);
-                    }
-                });
-
-                notifEventSource.onerror = () => {
-                    // Auto-reconnect managed by EventSource
-                };
-            } catch (e) {
-                console.warn('SSE stream init warning:', e);
-            }
-        }
-    }
-
-    function updateBadgeCount(unreadCount) {
-        const badge = document.getElementById('notif-badge');
-        const headerBadge = document.getElementById('notif-header-unread-badge');
-        if (badge) {
-            if (unreadCount > 0) {
-                badge.style.display = 'flex';
-                badge.textContent = unreadCount > 9 ? '9+' : unreadCount;
-            } else {
-                badge.style.display = 'none';
-            }
-        }
-        if (headerBadge) {
-            if (unreadCount > 0) {
-                headerBadge.style.display = 'inline-block';
-                headerBadge.textContent = `${unreadCount} New`;
-            } else {
-                headerBadge.style.display = 'none';
-            }
-        }
-    }
 
     function startNotificationPolling() {
         fetchNotifications();
-        initRealTimeNotifications();
         if (notifPollingInterval) clearInterval(notifPollingInterval);
-        notifPollingInterval = setInterval(fetchNotifications, 6000);
+        notifPollingInterval = setInterval(fetchNotifications, 15000);
     }
 
     function fetchNotifications() {
@@ -2936,13 +2615,18 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(res => res.json())
             .then(data => {
                 if (!data || !data.notifications) return;
-                updateBadgeCount(data.unread_count || 0);
-
+                const badge = document.getElementById('notif-badge');
                 const list = document.getElementById('notif-list');
-                if (!list) return;
+
+                if (data.unread_count > 0) {
+                    badge.style.display = 'flex';
+                    badge.textContent = data.unread_count > 9 ? '9+' : data.unread_count;
+                } else {
+                    badge.style.display = 'none';
+                }
 
                 if (data.notifications.length === 0) {
-                    list.innerHTML = '<div class="notif-empty"><i class="fas fa-bell-slash" style="font-size:1.5rem; opacity:0.3; display:block; margin-bottom:0.5rem;"></i>No notifications yet.</div>';
+                    list.innerHTML = '<div class="notif-empty">No notifications yet.</div>';
                     return;
                 }
 
@@ -2950,36 +2634,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 data.notifications.forEach(n => {
                     const item = document.createElement('div');
                     item.className = `notif-item ${n.is_read ? '' : 'unread'}`;
-                    const cat = (n.category || 'system').toLowerCase();
                     const timeStr = formatTimeAgoOrLocal(n.created_at);
-
                     item.innerHTML = `
-                        <div class="notif-icon category-${cat}">
-                            <i class="fas ${n.icon || 'fa-bell'}"></i>
-                        </div>
-                        <div class="notif-content-wrap">
-                            <div class="notif-header-row">
-                                <span class="notif-item-title">${n.title || 'Placement Notification'}</span>
-                                <span class="notif-pill ${cat}">${cat}</span>
-                            </div>
-                            <div class="notif-text">${n.message}</div>
-                            <div class="notif-footer-row">
-                                <span class="notif-time">${timeStr}</span>
-                                <span class="notif-action-hint"><i class="fas fa-arrow-right"></i> Open</span>
-                            </div>
-                        </div>
-                    `;
-
-                    item.addEventListener('click', () => {
-                        handleNotificationClick(n);
-                        item.classList.remove('unread');
-                    });
-
+                    <div class="notif-icon"><i class="fas ${n.icon || 'fa-bell'}"></i></div>
+                    <div>
+                        <div class="notif-text">${n.message}</div>
+                        <div class="notif-time">${timeStr}</div>
+                    </div>`;
                     list.appendChild(item);
                 });
-            })
-            .catch(err => {
-                console.error('Fetch notifications error:', err);
             });
     }
 
@@ -2988,16 +2651,13 @@ document.addEventListener('DOMContentLoaded', () => {
         e.stopPropagation();
         const dropdown = document.getElementById('notif-dropdown');
         dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
-        if (dropdown.style.display === 'block') {
-            fetchNotifications();
-        }
     });
 
     // Mark all read
     document.getElementById('notif-mark-read-btn').addEventListener('click', () => {
         fetch('/api/notifications/read', { method: 'POST' })
             .then(() => {
-                updateBadgeCount(0);
+                document.getElementById('notif-badge').style.display = 'none';
                 document.querySelectorAll('.notif-item.unread').forEach(el => el.classList.remove('unread'));
             });
     });
@@ -3130,9 +2790,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 gaps.forEach(node => {
                     const tr = document.createElement('tr');
                     tr.innerHTML = `
-                    <td style="font-weight: 700; color: var(--text-primary);">${node.label}</td>
+                    <td style="font-weight: 700; color: #fff;">${node.label}</td>
                     <td>
-                        <div style="font-size:0.9rem; color: var(--text-primary); font-weight:600;">${node.course}</div>
+                        <div style="font-size:0.9rem; color:#fff; font-weight:600;">${node.course}</div>
                         <div style="font-size:0.75rem; color:var(--text-secondary); margin-top:0.25rem;">Self-paced syllabus study with project implementation parameters.</div>
                     </td>
                     <td><span class="score-badge" style="background:rgba(245,166,35,0.1); color:#f5a623; border: 1px solid rgba(245,166,35,0.25);">${node.time}</span></td>
@@ -3172,7 +2832,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 // Sector Growth Chart
-                const colors = getChartThemeColors();
                 const ctxSec = document.getElementById('marketSectorsChart').getContext('2d');
                 if (marketSectorsChart) marketSectorsChart.destroy();
                 marketSectorsChart = new Chart(ctxSec, {
@@ -3200,8 +2859,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             legend: { display: false }
                         },
                         scales: {
-                            x: { grid: { display: false }, ticks: { color: colors.textColor, font: { family: 'Inter', weight: '500' } } },
-                            y: { grid: { color: colors.gridColor }, ticks: { color: colors.textColor, font: { family: 'Inter' } } }
+                            x: { grid: { display: false }, ticks: { color: '#d0d8e5' } },
+                            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#d0d8e5' } }
                         }
                     }
                 });
@@ -3225,8 +2884,8 @@ document.addEventListener('DOMContentLoaded', () => {
                             {
                                 label: 'Average Stipend (₹/mo)',
                                 data: data.salary_distribution.map(d => d.avg),
-                                borderColor: colors.cyanBorder,
-                                backgroundColor: colors.cyanBg,
+                                borderColor: 'rgba(0, 242, 254, 0.8)',
+                                backgroundColor: 'rgba(0, 242, 254, 0.05)',
                                 borderWidth: 3,
                                 fill: true,
                                 tension: 0.2
@@ -3234,7 +2893,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             {
                                 label: 'Maximum Stipend (₹/mo)',
                                 data: data.salary_distribution.map(d => d.max),
-                                borderColor: colors.greenBorder,
+                                borderColor: 'rgba(0, 245, 160, 0.8)',
                                 backgroundColor: 'transparent',
                                 borderWidth: 2,
                                 tension: 0.2
@@ -3245,11 +2904,11 @@ document.addEventListener('DOMContentLoaded', () => {
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { labels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '500' } } }
+                            legend: { labels: { color: '#d0d8e5' } }
                         },
                         scales: {
-                            x: { grid: { display: false }, ticks: { color: colors.textColor, font: { family: 'Inter' } } },
-                            y: { grid: { color: colors.gridColor }, ticks: { color: colors.textColor, font: { family: 'Inter' } } }
+                            x: { grid: { display: false }, ticks: { color: '#d0d8e5' } },
+                            y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#d0d8e5' } }
                         }
                     }
                 });
@@ -3259,8 +2918,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ----------------- Peer Comparison Analytics -----------------
     function fetchPeerComparison() {
-        const container = document.getElementById('benchmark-matrix-container') || document.getElementById('peer-comparison-container');
-        if (container) container.style.display = 'grid';
+        const container = document.getElementById('peer-comparison-container');
+        container.style.display = 'grid';
 
         fetch('/api/peer-comparison')
             .then(res => res.json())
@@ -3274,7 +2933,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('percentile-feedback').textContent = msg;
 
                 // Render Peer Radar Chart
-                const colors = getChartThemeColors();
                 const ctxPeer = document.getElementById('peerRadarChart').getContext('2d');
                 if (peerRadarChart) peerRadarChart.destroy();
 
@@ -3289,18 +2947,16 @@ document.addEventListener('DOMContentLoaded', () => {
                             {
                                 label: 'Your Metric',
                                 data: [u.cgpa, u.skills, u.projects, u.certs, u.experience],
-                                borderColor: colors.cyanBorder,
-                                backgroundColor: colors.cyanBg,
-                                borderWidth: 2,
-                                pointBackgroundColor: colors.cyanBorder
+                                borderColor: 'rgba(0, 242, 254, 1)',
+                                backgroundColor: 'rgba(0, 242, 254, 0.2)',
+                                borderWidth: 2
                             },
                             {
                                 label: 'Cohort Average',
                                 data: [c.cgpa, c.skills, c.projects, c.certs, c.experience],
-                                borderColor: colors.purpleBorder,
-                                backgroundColor: colors.purpleBg,
-                                borderWidth: 2,
-                                pointBackgroundColor: colors.purpleBorder
+                                borderColor: 'rgba(155, 81, 224, 1)',
+                                backgroundColor: 'rgba(155, 81, 224, 0.1)',
+                                borderWidth: 2
                             }
                         ]
                     },
@@ -3308,14 +2964,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         responsive: true,
                         maintainAspectRatio: false,
                         plugins: {
-                            legend: { position: 'bottom', labels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '600' } } }
+                            legend: { position: 'bottom', labels: { color: '#d0d8e5' } }
                         },
                         scales: {
                             r: {
-                                angleLines: { color: colors.angleLineColor },
-                                grid: { color: colors.gridColor },
-                                pointLabels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '600' } },
-                                ticks: { display: false, backdropColor: 'transparent' }
+                                angleLines: { color: 'rgba(255,255,255,0.05)' },
+                                grid: { color: 'rgba(255,255,255,0.05)' },
+                                pointLabels: { color: '#d0d8e5', font: { size: 10 } },
+                                ticks: { display: false }
                             }
                         }
                     }
@@ -3380,34 +3036,40 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Show cover letter paper
         document.getElementById('cover-letter-paper-container').style.display = 'block';
-
-        window.print();
-
-        // Restore elements
-        document.getElementById('resume-paper-container').style.display = originalResumeStyle;
-        document.getElementById('cover-letter-paper-container').style.display = 'none';
+        runScopedPrint('printing-cover-letter', () => {
+            document.getElementById('resume-paper-container').style.display = originalResumeStyle;
+            document.getElementById('cover-letter-paper-container').style.display = 'none';
+        });
     });
 
-    // ----------------- Light/Dark Theme Switcher -----------------
+    // ----------------- Light (Default Institutional) / Dark Theme Switcher -----------------
     const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) {
-        if (document.body.classList.contains('theme-light')) {
-            themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-        } else {
-            themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
-        }
+    const savedTheme = localStorage.getItem('theme');
 
+    // Default to clean Light institutional theme unless explicitly saved as 'dark'
+    if (savedTheme === 'dark') {
+        document.body.classList.add('theme-dark');
+        document.body.classList.remove('theme-light');
+        if (themeBtn) themeBtn.innerHTML = '<i class="fas fa-sun" title="Switch to Light Theme"></i>';
+    } else {
+        document.body.classList.remove('theme-dark');
+        document.body.classList.add('theme-light');
+        if (themeBtn) themeBtn.innerHTML = '<i class="fas fa-moon" title="Switch to Dark Theme"></i>';
+    }
+
+    if (themeBtn) {
         themeBtn.addEventListener('click', () => {
-            if (document.body.classList.contains('theme-light')) {
-                document.body.classList.remove('theme-light');
-                localStorage.setItem('theme', 'dark');
-                themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
-            } else {
+            if (document.body.classList.contains('theme-dark')) {
+                document.body.classList.remove('theme-dark');
                 document.body.classList.add('theme-light');
                 localStorage.setItem('theme', 'light');
-                themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
+                themeBtn.innerHTML = '<i class="fas fa-moon" title="Switch to Dark Theme"></i>';
+            } else {
+                document.body.classList.add('theme-dark');
+                document.body.classList.remove('theme-light');
+                localStorage.setItem('theme', 'dark');
+                themeBtn.innerHTML = '<i class="fas fa-sun" title="Switch to Light Theme"></i>';
             }
-            updateAllChartsTheme();
         });
     }
 
@@ -3561,7 +3223,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const beacon = document.createElement('div');
                 beacon.className = 'tour-locator-beacon';
                 beacon.innerHTML = `<i class="fas fa-crosshairs"></i> ${step.beaconLabel}`;
-                
+
                 const computedPos = window.getComputedStyle(target).position;
                 if (computedPos === 'static') {
                     target.style.position = 'relative';
@@ -3726,8 +3388,26 @@ document.addEventListener('DOMContentLoaded', () => {
     // ----------------- Candidate Comparison Modal -----------------
     const comparisonModal = document.getElementById('candidate-comparison-modal');
     const compareCloseBtn = document.getElementById('compare-modal-close-btn');
+    const compareSwapBtn = document.getElementById('compare-swap-btn');
 
     document.getElementById('comparison-toggle-btn').addEventListener('click', () => {
+        const selectA = document.getElementById('compare-candidate-a');
+        const selectB = document.getElementById('compare-candidate-b');
+
+        // If recruiter checked 2 candidates in the table, auto-load them!
+        const checked = Array.from(document.querySelectorAll('.candidate-checkbox:checked'));
+        if (checked.length >= 2 && currentCandidatesList.length >= 2) {
+            const cA = currentCandidatesList.find(c => c.student_email === checked[0].dataset.email && String(c.internship_id) === String(checked[0].dataset.id));
+            const cB = currentCandidatesList.find(c => c.student_email === checked[1].dataset.email && String(c.internship_id) === String(checked[1].dataset.id));
+            if (cA) selectA.value = String(cA.application_id);
+            if (cB) selectB.value = String(cB.application_id);
+        } else if ((!selectA.value || !selectB.value) && currentCandidatesList.length >= 1) {
+            selectA.value = String(currentCandidatesList[0].application_id);
+            // Pick a different applicant/student first if available
+            const distinctCandidate = currentCandidatesList.find((c, idx) => idx > 0 && c.student_email !== currentCandidatesList[0].student_email) || currentCandidatesList[1] || currentCandidatesList[0];
+            selectB.value = String(distinctCandidate.application_id);
+        }
+
         comparisonModal.style.display = 'block';
         updateComparisonChart();
     });
@@ -3736,6 +3416,17 @@ document.addEventListener('DOMContentLoaded', () => {
         comparisonModal.style.display = 'none';
     });
 
+    if (compareSwapBtn) {
+        compareSwapBtn.addEventListener('click', () => {
+            const selectA = document.getElementById('compare-candidate-a');
+            const selectB = document.getElementById('compare-candidate-b');
+            const tmp = selectA.value;
+            selectA.value = selectB.value;
+            selectB.value = tmp;
+            updateComparisonChart();
+        });
+    }
+
     document.getElementById('compare-candidate-a').addEventListener('change', updateComparisonChart);
     document.getElementById('compare-candidate-b').addEventListener('change', updateComparisonChart);
 
@@ -3743,92 +3434,347 @@ document.addEventListener('DOMContentLoaded', () => {
         const selectA = document.getElementById('compare-candidate-a');
         const selectB = document.getElementById('compare-candidate-b');
 
+        const prevA = selectA.value;
+        const prevB = selectB.value;
+
         selectA.innerHTML = '<option value="">-- Select Candidate A --</option>';
         selectB.innerHTML = '<option value="">-- Select Candidate B --</option>';
 
         candidates.forEach(c => {
+            const label = `${c.student_name} — ${c.internship_title} (${c.match_score}% | CGPA ${c.cgpa})`;
             const optA = document.createElement('option');
-            optA.value = c.student_email;
-            optA.textContent = `${c.student_name} (${c.internship_title})`;
+            optA.value = String(c.application_id);
+            optA.textContent = label;
             selectA.appendChild(optA);
 
             const optB = document.createElement('option');
-            optB.value = c.student_email;
-            optB.textContent = `${c.student_name} (${c.internship_title})`;
+            optB.value = String(c.application_id);
+            optB.textContent = label;
             selectB.appendChild(optB);
         });
+
+        if (prevA && candidates.some(c => String(c.application_id) === prevA)) selectA.value = prevA;
+        if (prevB && candidates.some(c => String(c.application_id) === prevB)) selectB.value = prevB;
+    }
+
+    function getCandidateCompositeScore(c) {
+        if (!c) return 0;
+        const cgpaPct = (Number(c.cgpa || 0) / 10.0) * 100;
+        const projPct = Math.min(100, (Number(c.projects_count || 0) / 5.0) * 100);
+        const expPct = Math.min(100, (Number(c.experience_months || 0) / 12.0) * 100);
+        const empPct = Number(c.employability_score || 50);
+        const matchPct = Number(c.match_score || 0);
+        return Math.round((0.30 * matchPct + 0.25 * empPct + 0.20 * cgpaPct + 0.15 * projPct + 0.10 * expPct) * 10) / 10;
+    }
+
+    function buildRadarMetrics(c) {
+        const cgpaPct = Math.min(100, Math.round((Number(c.cgpa || 0) / 10.0) * 100));
+        const projPct = Math.min(100, Number(c.projects_count || 0) * 20);
+        const certPct = Math.min(100, Number(c.certifications_count || 0) * 20);
+        const skillCov = Math.min(100, Math.round(Number(c.skill_coverage_pct || 0)));
+        const matchPct = Math.min(100, Math.round(Number(c.match_score || 0)));
+        const empPct = Math.min(100, Math.round(Number(c.employability_score || 50)));
+        return [matchPct, empPct, cgpaPct, projPct, certPct, skillCov];
+    }
+
+    function buildBarMetrics(c) {
+        const cgpaPct = Math.min(100, Math.round((Number(c.cgpa || 0) / 10.0) * 100));
+        const projPct = Math.min(100, Number(c.projects_count || 0) * 20);
+        const certPct = Math.min(100, Number(c.certifications_count || 0) * 20);
+        const expPct = Math.min(100, Math.round((Number(c.experience_months || 0) / 12.0) * 100));
+        const matchPct = Math.min(100, Math.round(Number(c.match_score || 0)));
+        const empPct = Math.min(100, Math.round(Number(c.employability_score || 50)));
+        return [cgpaPct, projPct, certPct, expPct, matchPct, empPct];
     }
 
     function updateComparisonChart() {
-        const emailA = document.getElementById('compare-candidate-a').value;
-        const emailB = document.getElementById('compare-candidate-b').value;
+        const appIdA = document.getElementById('compare-candidate-a').value;
+        const appIdB = document.getElementById('compare-candidate-b').value;
 
-        const candidateA = currentCandidatesList.find(c => c.student_email === emailA);
-        const candidateB = currentCandidatesList.find(c => c.student_email === emailB);
+        const candidateA = currentCandidatesList.find(c => String(c.application_id) === appIdA);
+        const candidateB = currentCandidatesList.find(c => String(c.application_id) === appIdB);
 
+        const colors = getChartThemeColors();
         const summary = document.getElementById('compare-summary-metrics');
-        summary.innerHTML = '';
+        const winnerBanner = document.getElementById('compare-winner-banner');
+        const skillsBox = document.getElementById('compare-skills-breakdown');
 
-        const datasets = [];
+        // 1. Verdict Banner
+        if (winnerBanner) {
+            if (candidateA && candidateB) {
+                const compA = getCandidateCompositeScore(candidateA);
+                const compB = getCandidateCompositeScore(candidateB);
+                const diff = Math.abs(compA - compB).toFixed(1);
+                if (compA === compB) {
+                    winnerBanner.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                            <i class="fas fa-scale-balanced" style="color:var(--accent-blue); font-size:1.1rem;"></i>
+                            <span style="font-size:0.85rem; color:var(--text-primary); font-weight:600;">Exact Tie (${compA} Composite Score) — Evaluate live technical interview responses to break tie.</span>
+                        </div>`;
+                } else {
+                    const winner = compA > compB ? candidateA : candidateB;
+                    const runner = compA > compB ? candidateB : candidateA;
+                    const reasons = [];
+                    if (winner.match_score > runner.match_score) reasons.push(`+${(winner.match_score - runner.match_score).toFixed(1)}% role match`);
+                    if (winner.cgpa > runner.cgpa) reasons.push(`higher CGPA (${winner.cgpa})`);
+                    if (winner.projects_count > runner.projects_count) reasons.push(`${winner.projects_count} vs ${runner.projects_count} projects`);
+                    if (winner.experience_months > runner.experience_months) reasons.push(`${winner.experience_months}m experience`);
+                    if (reasons.length === 0) reasons.push('stronger composite profile balance');
+
+                    winnerBanner.innerHTML = `
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                            <i class="fas fa-trophy" style="color:#10b981; font-size:1.15rem;"></i>
+                            <div style="font-size:0.84rem; color:var(--text-primary);">
+                                <strong>AI Recommended Lead: ${winner.student_name}</strong>
+                                <span style="color:var(--text-secondary);"> (${winner.internship_title}) leads by <strong>+${diff}</strong> composite points due to ${reasons.join(', ')}.</span>
+                            </div>
+                        </div>
+                        <span style="font-size:0.75rem; font-weight:700; color:#10b981; background:rgba(16,185,129,0.14); padding:0.25rem 0.65rem; border-radius:99px;">
+                            Composite: ${Math.max(compA, compB)} vs ${Math.min(compA, compB)}
+                        </span>`;
+                }
+            } else {
+                winnerBanner.innerHTML = `<span style="font-size:0.82rem; color:var(--text-secondary);"><i class="fas fa-circle-info"></i> Select two applicants above to compute head-to-head AI comparison.</span>`;
+            }
+        }
+
+        // 2. Charts (Radar + Bar)
+        const radarDatasets = [];
+        const barDatasets = [];
 
         if (candidateA) {
-            datasets.push({
-                label: candidateA.student_name,
-                data: [
-                    candidateA.match_score,
-                    candidateA.interview_score || 0,
-                    candidateA.technical_score || 0,
-                    candidateA.communication_score || 0
-                ],
-                borderColor: 'rgba(0, 242, 254, 1)',
-                backgroundColor: 'rgba(0, 242, 254, 0.15)',
-                borderWidth: 2
+            radarDatasets.push({
+                label: `${candidateA.student_name} (${candidateA.internship_title})`,
+                data: buildRadarMetrics(candidateA),
+                borderColor: colors.cyanBorder,
+                backgroundColor: colors.cyanBg,
+                pointBackgroundColor: colors.cyanBorder,
+                borderWidth: 2.5
             });
-            summary.innerHTML += `<div style="padding:0.35rem 0; border-bottom:1px solid var(--border-color);"><strong>${candidateA.student_name}</strong>: Match Index ${candidateA.match_score}%, Interview Grade ${candidateA.interview_score || 'N/A'}/100</div>`;
+            barDatasets.push({
+                label: `${candidateA.student_name}`,
+                data: buildBarMetrics(candidateA),
+                backgroundColor: colors.cyanBg,
+                borderColor: colors.cyanBorder,
+                borderWidth: 1.5,
+                borderRadius: 5,
+                rawCand: candidateA
+            });
         }
 
         if (candidateB) {
-            datasets.push({
-                label: candidateB.student_name,
-                data: [
-                    candidateB.match_score,
-                    candidateB.interview_score || 0,
-                    candidateB.technical_score || 0,
-                    candidateB.communication_score || 0
-                ],
-                borderColor: 'rgba(155, 81, 224, 1)',
-                backgroundColor: 'rgba(155, 81, 224, 0.15)',
-                borderWidth: 2
+            radarDatasets.push({
+                label: `${candidateB.student_name} (${candidateB.internship_title})`,
+                data: buildRadarMetrics(candidateB),
+                borderColor: colors.purpleBorder,
+                backgroundColor: colors.purpleBg,
+                pointBackgroundColor: colors.purpleBorder,
+                borderWidth: 2.5
             });
-            summary.innerHTML += `<div style="padding:0.35rem 0;"><strong>${candidateB.student_name}</strong>: Match Index ${candidateB.match_score}%, Interview Grade ${candidateB.interview_score || 'N/A'}/100</div>`;
+            barDatasets.push({
+                label: `${candidateB.student_name}`,
+                data: buildBarMetrics(candidateB),
+                backgroundColor: colors.purpleBg,
+                borderColor: colors.purpleBorder,
+                borderWidth: 1.5,
+                borderRadius: 5,
+                rawCand: candidateB
+            });
         }
 
-        const colors = getChartThemeColors();
-        const ctx = document.getElementById('candidateCompareChart').getContext('2d');
+        const radarCtx = document.getElementById('candidateCompareChart').getContext('2d');
         if (candidateCompareChart) candidateCompareChart.destroy();
-
-        candidateCompareChart = new Chart(ctx, {
+        candidateCompareChart = new Chart(radarCtx, {
             type: 'radar',
             data: {
-                labels: ['Match Score', 'Interview Score', 'Technical Accuracy', 'Clarity Score'],
-                datasets: datasets
+                labels: ['Role Match %', 'Employability %', 'Academic CGPA', 'Projects Depth', 'Certifications', 'Required Skill Fit %'],
+                datasets: radarDatasets
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom', labels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '600' } } }
+                    legend: { position: 'bottom', labels: { color: colors.textColor, boxWidth: 12, font: { size: 11 } } }
                 },
                 scales: {
                     r: {
+                        min: 0,
+                        max: 100,
                         angleLines: { color: colors.angleLineColor },
                         grid: { color: colors.gridColor },
-                        pointLabels: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '600' } },
-                        ticks: { display: false, backdropColor: 'transparent' }
+                        pointLabels: { color: colors.textColor, font: { size: 11, weight: '600' } },
+                        ticks: {
+                            stepSize: 25,
+                            color: colors.subtextColor,
+                            backdropColor: 'transparent',
+                            font: { size: 9 }
+                        }
                     }
                 }
             }
         });
+
+        const barCanvas = document.getElementById('candidateCompareBarChart');
+        if (barCanvas) {
+            const barCtx = barCanvas.getContext('2d');
+            if (candidateCompareBarChart) candidateCompareBarChart.destroy();
+            candidateCompareBarChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['CGPA (/10)', 'Projects (/5)', 'Certs (/5)', 'Exp (12m)', 'Role Match', 'Employability'],
+                    datasets: barDatasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: colors.textColor, boxWidth: 12, font: { size: 11 } } },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const cand = context.dataset.rawCand;
+                                    const idx = context.dataIndex;
+                                    if (!cand) return `${context.dataset.label}: ${context.parsed.y}%`;
+                                    if (idx === 0) return `${cand.student_name}: ${cand.cgpa} / 10.0 CGPA (${context.parsed.y}%)`;
+                                    if (idx === 1) return `${cand.student_name}: ${cand.projects_count} Projects (${context.parsed.y}%)`;
+                                    if (idx === 2) return `${cand.student_name}: ${cand.certifications_count} Certifications (${context.parsed.y}%)`;
+                                    if (idx === 3) return `${cand.student_name}: ${cand.experience_months} Months Exp (${context.parsed.y}%)`;
+                                    if (idx === 4) return `${cand.student_name}: ${cand.match_score}% Role Match`;
+                                    return `${cand.student_name}: ${cand.employability_score}% Employability`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: colors.textColor, font: { size: 10 } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            ticks: { color: colors.subtextColor, callback: v => `${v}%` },
+                            grid: { color: colors.gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. Detailed Metric Comparison Table
+        if (summary) {
+            if (!candidateA && !candidateB) {
+                summary.innerHTML = '<div style="color:var(--text-secondary); font-size:0.82rem;">Select at least one applicant to inspect metrics.</div>';
+            } else {
+                const metricRow = (label, valA, valB, rawA, rawB, higherWins = true) => {
+                    let winA = '', winB = '';
+                    if (candidateA && candidateB && rawA !== null && rawB !== null && rawA !== rawB) {
+                        const aWins = higherWins ? rawA > rawB : rawA < rawB;
+                        if (aWins) winA = ' <span style="color:#10b981; font-size:0.72rem; font-weight:700;">★ Lead</span>';
+                        else winB = ' <span style="color:#10b981; font-size:0.72rem; font-weight:700;">★ Lead</span>';
+                    }
+                    return `
+                        <tr>
+                            <td style="font-weight:600; color:var(--text-secondary);">${label}</td>
+                            <td style="font-weight:600; color:var(--text-primary);">${candidateA ? valA + winA : '—'}</td>
+                            <td style="font-weight:600; color:var(--text-primary);">${candidateB ? valB + winB : '—'}</td>
+                        </tr>`;
+                };
+
+                const nameA = candidateA ? `${candidateA.student_name}` : 'Candidate A';
+                const nameB = candidateB ? `${candidateB.student_name}` : 'Candidate B';
+
+                summary.innerHTML = `
+                    <table class="custom-table compare-matrix-table" style="width:100%; font-size:0.8rem;">
+                        <thead>
+                            <tr>
+                                <th style="width:28%;">Evaluation Criterion</th>
+                                <th style="width:36%; color:#00d2ff;">${nameA}</th>
+                                <th style="width:36%; color:#9b51e0;">${nameB}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${metricRow('Target Role & Company',
+                                candidateA ? `${candidateA.internship_title} (${candidateA.company || 'Tech'})` : '—',
+                                candidateB ? `${candidateB.internship_title} (${candidateB.company || 'Tech'})` : '—',
+                                null, null)}
+                            ${metricRow('Academic CGPA',
+                                candidateA ? `${candidateA.cgpa} / 10.0` : '—',
+                                candidateB ? `${candidateB.cgpa} / 10.0` : '—',
+                                candidateA ? Number(candidateA.cgpa) : null,
+                                candidateB ? Number(candidateB.cgpa) : null)}
+                            ${metricRow('Projects Completed',
+                                candidateA ? `${candidateA.projects_count} Projects` : '—',
+                                candidateB ? `${candidateB.projects_count} Projects` : '—',
+                                candidateA ? Number(candidateA.projects_count) : null,
+                                candidateB ? Number(candidateB.projects_count) : null)}
+                            ${metricRow('Work / Intern Experience',
+                                candidateA ? `${candidateA.experience_months} Months` : '—',
+                                candidateB ? `${candidateB.experience_months} Months` : '—',
+                                candidateA ? Number(candidateA.experience_months) : null,
+                                candidateB ? Number(candidateB.experience_months) : null)}
+                            ${metricRow('Certifications Earned',
+                                candidateA ? `${candidateA.certifications_count} Certifications` : '—',
+                                candidateB ? `${candidateB.certifications_count} Certifications` : '—',
+                                candidateA ? Number(candidateA.certifications_count) : null,
+                                candidateB ? Number(candidateB.certifications_count) : null)}
+                            ${metricRow('AI Role Match Score',
+                                candidateA ? `${candidateA.match_score}%` : '—',
+                                candidateB ? `${candidateB.match_score}%` : '—',
+                                candidateA ? Number(candidateA.match_score) : null,
+                                candidateB ? Number(candidateB.match_score) : null)}
+                            ${metricRow('Employability Index',
+                                candidateA ? `${candidateA.employability_score}% (${candidateA.placement_readiness})` : '—',
+                                candidateB ? `${candidateB.employability_score}% (${candidateB.placement_readiness})` : '—',
+                                candidateA ? Number(candidateA.employability_score) : null,
+                                candidateB ? Number(candidateB.employability_score) : null)}
+                            ${metricRow('Required Skill Coverage',
+                                candidateA ? `${candidateA.skill_coverage_pct}% (${(candidateA.matched_skills || []).length}/${(candidateA.required_skills || []).length})` : '—',
+                                candidateB ? `${candidateB.skill_coverage_pct}% (${(candidateB.matched_skills || []).length}/${(candidateB.required_skills || []).length})` : '—',
+                                candidateA ? Number(candidateA.skill_coverage_pct) : null,
+                                candidateB ? Number(candidateB.skill_coverage_pct) : null)}
+                            ${metricRow('Total Tech Skills Parsed',
+                                candidateA ? `${(candidateA.skills || []).length} Skills` : '—',
+                                candidateB ? `${(candidateB.skills || []).length} Skills` : '—',
+                                candidateA ? (candidateA.skills || []).length : null,
+                                candidateB ? (candidateB.skills || []).length : null)}
+                            ${metricRow('Mock Interview Grade',
+                                candidateA ? (candidateA.interview_score != null ? `${candidateA.interview_score}/100` : 'Not Attempted') : '—',
+                                candidateB ? (candidateB.interview_score != null ? `${candidateB.interview_score}/100` : 'Not Attempted') : '—',
+                                candidateA && candidateA.interview_score != null ? Number(candidateA.interview_score) : -1,
+                                candidateB && candidateB.interview_score != null ? Number(candidateB.interview_score) : -1)}
+                            ${metricRow('Current Pipeline Stage',
+                                candidateA ? `${candidateA.status}` : '—',
+                                candidateB ? `${candidateB.status}` : '—',
+                                null, null)}
+                        </tbody>
+                    </table>`;
+            }
+        }
+
+        // 4. Skills Alignment Cards
+        if (skillsBox) {
+            const renderSkillCol = (cand, accentHex, tagLabel) => {
+                if (!cand) return `<div style="border:1px solid var(--border-color); border-radius:10px; padding:1rem; color:var(--text-secondary); font-size:0.8rem;">Select ${tagLabel}</div>`;
+                const matched = (cand.matched_skills || []).map(s => `<span class="skill-tag matched">✓ ${s}</span>`).join('') || '<span style="font-size:0.75rem; color:var(--text-muted);">None</span>';
+                const missing = (cand.missing_skills || []).map(s => `<span class="skill-tag missing">✗ ${s}</span>`).join('') || '<span style="font-size:0.75rem; color:#10b981;">Zero critical gaps!</span>';
+                const extra = (cand.skills || []).filter(s => !(cand.matched_skills || []).includes(s.toLowerCase())).slice(0, 6).map(s => `<span class="skill-tag">${s}</span>`).join('');
+                return `
+                    <div class="compare-skill-card" style="border:1px solid var(--border-color); background:rgba(0,0,0,0.16); border-radius:10px; padding:1rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+                            <strong style="font-size:0.88rem; color:${accentHex};">${cand.student_name} • ${cand.internship_title}</strong>
+                            <span style="font-size:0.72rem; color:var(--text-secondary);">${cand.active_resume_filename || 'Profile Data'}</span>
+                        </div>
+                        <div style="font-size:0.72rem; font-weight:700; color:#10b981; margin-bottom:0.3rem;">Matched Required Skills</div>
+                        <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.65rem;">${matched}</div>
+                        <div style="font-size:0.72rem; font-weight:700; color:#ef4444; margin-bottom:0.3rem;">Missing Role Skills</div>
+                        <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.65rem;">${missing}</div>
+                        ${extra ? `<div style="font-size:0.72rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.3rem;">Additional Resume Stack</div><div style="display:flex; gap:0.35rem; flex-wrap:wrap;">${extra}</div>` : ''}
+                    </div>`;
+            };
+
+            skillsBox.innerHTML = renderSkillCol(candidateA, '#00d2ff', 'Candidate A') + renderSkillCol(candidateB, '#9b51e0', 'Candidate B');
+        }
     }
 
     // ----------------- Bulk Select Action -----------------
@@ -3853,6 +3799,15 @@ document.addEventListener('DOMContentLoaded', () => {
             bulkDiv.style.display = 'flex';
         } else {
             bulkDiv.style.display = 'none';
+        }
+
+        const batchInviteBtn = document.getElementById('btn-batch-invite-modal');
+        const batchInviteCount = document.getElementById('bulk-invite-count');
+        if (batchInviteBtn) {
+            batchInviteBtn.style.display = count > 0 ? 'inline-flex' : 'none';
+        }
+        if (batchInviteCount) {
+            batchInviteCount.textContent = count;
         }
     }
 
@@ -3936,7 +3891,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `<span style="color:var(--text-secondary); font-size:0.75rem;"><i class="fas fa-lock" style="margin-right:0.25rem;"></i>Requires >=70%</span>`;
 
             tr.innerHTML = `
-                <td style="font-weight: 600; color: var(--text-primary);">${session.role}</td>
+                <td style="font-weight: 600; color: #fff;">${session.role}</td>
                 <td style="color:var(--text-secondary); font-size:0.8rem;">${date}</td>
                 <td><span class="score-badge" style="color:var(--accent-green); border-color:rgba(0,245,160,0.2);">${session.technical_score}%</span></td>
                 <td><span class="score-badge" style="color:var(--accent-purple); border-color:rgba(155,81,224,0.2);">${session.communication_score}%</span></td>
@@ -3964,7 +3919,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // ----------------- Mock Coding Sandbox -----------------
     const codingProblems = {
         two_sum: {
-            skillTag: "Data structures",
             description: `Given an array of integers <code>nums</code> and an integer <code>target</code>, return <em>indices of the two numbers such that they add up to <code>target</code></em>.<br><br>
 You may assume that each input would have <strong>exactly one solution</strong>, and you may not use the same element twice.<br><br>
 <strong>Example 1:</strong><br>
@@ -3973,44 +3927,7 @@ Output: [0,1]`,
             signature: "def two_sum(nums, target):\n    # Write python logic here\n    pass",
             template: "def two_sum(nums, target):\n    # TODO: Implement\n    seen = {}\n    for i, num in enumerate(nums):\n        diff = target - num\n        if diff in seen:\n            return [seen[diff], i]\n        seen[num] = i\n    return []"
         },
-        binary_search: {
-            skillTag: "Algorithms",
-            description: `Given an array of integers <code>nums</code> which is sorted in ascending order, and an integer <code>target</code>, write a function to search <code>target</code> in <code>nums</code>.<br><br>
-If <code>target</code> exists, then return its index. Otherwise, return <code>-1</code>. You must write an algorithm with <code>O(log n)</code> runtime complexity.<br><br>
-<strong>Example:</strong><br>
-Input: nums = [-1,0,3,5,9,12], target = 9<br>
-Output: 4`,
-            signature: "def binary_search(nums, target):\n    # Return index or -1\n    pass",
-            template: "def binary_search(nums, target):\n    # TODO: Implement O(log n) search\n    left, right = 0, len(nums) - 1\n    while left <= right:\n        mid = (left + right) // 2\n        if nums[mid] == target:\n            return mid\n        elif nums[mid] < target:\n            left = mid + 1\n        else:\n            right = mid - 1\n    return -1"
-        },
-        valid_parentheses: {
-            skillTag: "Data structures",
-            description: `Given a string <code>s</code> containing just the characters <code>'('</code>, <code>')'</code>, <code>'{'</code>, <code>'}'</code>, <code>'['</code> and <code>']'</code>, determine if the input string is valid.<br><br>
-An input string is valid if: Open brackets are closed by the same type of brackets in the correct order.<br><br>
-<strong>Example:</strong><br>
-Input: s = "()[]{}"<br>
-Output: true`,
-            signature: "def is_valid(s):\n    # Return True or False\n    pass",
-            template: "def is_valid(s):\n    # TODO: Implement Stack\n    stack = []\n    mapping = {')': '(', '}': '{', ']': '['}\n    for char in s:\n        if char in mapping:\n            top = stack.pop() if stack else '#'\n            if mapping[char] != top:\n                return False\n        else:\n            stack.append(char)\n    return len(stack) == 0"
-        },
-        max_subarray: {
-            skillTag: "Algorithms",
-            description: `Given an integer array <code>nums</code>, find the subarray with the largest sum, and return <em>its sum</em> using Kadane's dynamic algorithm.<br><br>
-<strong>Example:</strong><br>
-Input: nums = [-2,1,-3,4,-1,2,1,-5,4]<br>
-Output: 6 (Subarray [4,-1,2,1])`,
-            signature: "def max_sub_array(nums):\n    # Return maximum sum integer\n    pass",
-            template: "def max_sub_array(nums):\n    # TODO: Implement Kadane's algorithm\n    max_current = max_global = nums[0]\n    for x in nums[1:]:\n        max_current = max(x, max_current + x)\n        if max_current > max_global:\n            max_global = max_current\n    return max_global"
-        },
-        palindrome: {
-            skillTag: "Python",
-            description: `A phrase is a <strong>palindrome</strong> if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward.<br><br>
-Given a string <code>s</code>, return <code>true</code> if it is a palindrome, or <code>false</code> otherwise.`,
-            signature: "def is_palindrome(s):\n    # Write python logic here\n    pass",
-            template: "def is_palindrome(s):\n    # TODO: Implement\n    clean = [c.lower() for c in s if c.isalnum()]\n    return clean == clean[::-1]"
-        },
         fizzbuzz: {
-            skillTag: "Logic",
             description: `Given an integer <code>n</code>, return <em>a string array answer (1-indexed) where</em>:<br><br>
 - <code>answer[i] == "Fizz"</code> if <code>i</code> is divisible by 3.<br>
 - <code>answer[i] == "Buzz"</code> if <code>i</code> is divisible by 5.<br>
@@ -4018,22 +3935,22 @@ Given a string <code>s</code>, return <code>true</code> if it is a palindrome, o
 - <code>answer[i] == str(i)</code> if none of the above conditions are true.`,
             signature: "def fizzbuzz(n):\n    # Write python logic here\n    pass",
             template: "def fizzbuzz(n):\n    # TODO: Implement\n    res = []\n    for i in range(1, n + 1):\n        if i % 3 == 0 and i % 5 == 0:\n            res.append('FizzBuzz')\n        elif i % 3 == 0:\n            res.append('Fizz')\n        elif i % 5 == 0:\n            res.append('Buzz')\n        else:\n            res.append(str(i))\n    return res"
+        },
+        palindrome: {
+            description: `A phrase is a <strong>palindrome</strong> if, after converting all uppercase letters into lowercase letters and removing all non-alphanumeric characters, it reads the same forward and backward.<br><br>
+Given a string <code>s</code>, return <code>true</code> if it is a palindrome, or <code>false</code> otherwise.`,
+            signature: "def is_palindrome(s):\n    # Write python logic here\n    pass",
+            template: "def is_palindrome(s):\n    # TODO: Implement\n    clean = [c.lower() for c in s if c.isalnum()]\n    return clean == clean[::-1]"
         }
     };
 
     function fetchSandboxProblem() {
         const problemId = document.getElementById('sandbox-problem-select').value;
         const problem = codingProblems[problemId];
-        if (!problem) return;
 
         document.getElementById('sandbox-problem-description').innerHTML = problem.description;
         document.getElementById('sandbox-expected-signature').textContent = problem.signature;
         document.getElementById('sandbox-code-editor').value = problem.template;
-
-        const skillTagPill = document.getElementById('sandbox-skill-tag-pill');
-        if (skillTagPill && problem.skillTag) {
-            skillTagPill.textContent = problem.skillTag;
-        }
 
         document.getElementById('sandbox-console-log').textContent = '';
         document.getElementById('sandbox-run-status').textContent = '';
@@ -4071,7 +3988,6 @@ Given a string <code>s</code>, return <code>true</code> if it is a palindrome, o
                     if (data.passed) {
                         statusEl.textContent = 'PASS';
                         statusEl.style.color = 'var(--accent-green)';
-                        fetchNotifications();
                     } else {
                         statusEl.textContent = 'FAIL';
                         statusEl.style.color = 'var(--accent-red)';
@@ -4129,13 +4045,13 @@ Given a string <code>s</code>, return <code>true</code> if it is a palindrome, o
 
                 data.forEach(slot => {
                     const tr = document.createElement('tr');
-                    const bookedCol = slot.booked_by_student_email ? `<span style="color: var(--text-primary);">${slot.booked_by_student_email}</span>` : '<span style="color:var(--text-secondary);">Unbooked</span>';
+                    const bookedCol = slot.booked_by_student_email ? `<span style="color:#fff;">${slot.booked_by_student_email}</span>` : '<span style="color:var(--text-secondary);">Unbooked</span>';
                     const statusCol = slot.status === 'Booked' ?
                         `<span class="score-badge" style="color:var(--accent-green); border-color:rgba(0,245,160,0.25);">Booked</span>` :
                         `<span class="score-badge" style="color:var(--accent-blue); border-color:rgba(0,242,254,0.25);">Available</span>`;
 
                     tr.innerHTML = `
-                    <td style="color: var(--text-primary); font-weight:600;">${formatFriendlyDate(slot.slot_date)}</td>
+                    <td style="color:#fff; font-weight:600;">${formatFriendlyDate(slot.slot_date)}</td>
                     <td>${slot.slot_time}</td>
                     <td>${slot.interviewer_name}</td>
                     <td>${bookedCol}</td>
@@ -4305,309 +4221,874 @@ Given a string <code>s</code>, return <code>true</code> if it is a palindrome, o
     }
 
     // =========================================================================
-    // v3.2 ENHANCED PLATFORM SUBSYSTEMS - ATS, TAILORING, DOSSIER, CERTIFICATE
+    // FEATURE 1: INTERACTIVE "WHAT-IF?" EMPLOYABILITY SIMULATOR
     // =========================================================================
+    let simDebounceTimer = null;
+    let isSimulatorInitialized = false;
 
-    // ----------------- 1. Real-Time ATS Resume Scanner -----------------
-    function openAtsScanner() {
-        const modal = document.getElementById('ats-scanner-modal');
-        if (!modal) return;
-        modal.style.display = 'block';
+    function initWhatIfSimulator() {
+        if (!isSimulatorInitialized) {
+            setupSimulatorEvents();
+            isSimulatorInitialized = true;
+        }
+        runSimulatorPrediction();
+    }
 
-        const overallEl = document.getElementById('ats-overall-score-text');
-        if (overallEl) overallEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    function setupSimulatorEvents() {
+        const sliders = [
+            { id: 'sim-input-cgpa', valId: 'sim-val-cgpa', format: v => parseFloat(v).toFixed(2) + ' CGPA' },
+            { id: 'sim-input-projects', valId: 'sim-val-projects', format: v => `${v} Projects` },
+            { id: 'sim-input-certs', valId: 'sim-val-certs', format: v => `${v} Certifications` },
+            { id: 'sim-input-skills', valId: 'sim-val-skills', format: v => `${v} Skills` },
+            { id: 'sim-input-exp', valId: 'sim-val-exp', format: v => `${v} Months` },
+            { id: 'sim-input-comm', valId: 'sim-val-comm', format: v => `${parseFloat(v).toFixed(1)} / 5.0` }
+        ];
 
-        fetch('/api/ats-scan', {
+        sliders.forEach(s => {
+            const el = document.getElementById(s.id);
+            const valEl = document.getElementById(s.valId);
+            if (!el) return;
+
+            el.addEventListener('input', () => {
+                if (valEl) valEl.textContent = s.format(el.value);
+                clearTimeout(simDebounceTimer);
+                simDebounceTimer = setTimeout(runSimulatorPrediction, 120);
+            });
+        });
+
+        // Preset Scenario Buttons
+        const presetButtons = document.querySelectorAll('.sim-preset-btn');
+        const presets = {
+            freshman: { cgpa: 7.0, projects: 1, certs: 0, skills: 4, exp: 0, comm: 3.0 },
+            prefinal: { cgpa: 8.0, projects: 2, certs: 1, skills: 6, exp: 2, comm: 3.5 },
+            competitive: { cgpa: 8.75, projects: 3, certs: 2, skills: 7, exp: 3, comm: 4.0 },
+            faang: { cgpa: 9.3, projects: 5, certs: 3, skills: 9, exp: 6, comm: 4.5 }
+        };
+
+        presetButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                presetButtons.forEach(b => {
+                    b.classList.remove('active');
+                    b.style.background = 'rgba(255,255,255,0.04)';
+                    b.style.borderColor = 'var(--border-color)';
+                    b.style.color = 'var(--text-primary)';
+                });
+                btn.classList.add('active');
+                btn.style.background = 'rgba(59, 130, 246, 0.15)';
+                btn.style.borderColor = 'rgba(59, 130, 246, 0.4)';
+                btn.style.color = 'var(--accent-blue)';
+
+                const p = presets[btn.dataset.preset];
+                if (!p) return;
+
+                setSliderValue('sim-input-cgpa', 'sim-val-cgpa', p.cgpa, v => parseFloat(v).toFixed(2) + ' CGPA');
+                setSliderValue('sim-input-projects', 'sim-val-projects', p.projects, v => `${v} Projects`);
+                setSliderValue('sim-input-certs', 'sim-val-certs', p.certs, v => `${v} Certifications`);
+                setSliderValue('sim-input-skills', 'sim-val-skills', p.skills, v => `${v} Skills`);
+                setSliderValue('sim-input-exp', 'sim-val-exp', p.exp, v => `${v} Months`);
+                setSliderValue('sim-input-comm', 'sim-val-comm', p.comm, v => `${parseFloat(v).toFixed(1)} / 5.0`);
+
+                runSimulatorPrediction();
+            });
+        });
+
+        // Reset to My Resume Button
+        const btnReset = document.getElementById('btn-sim-reset');
+        if (btnReset) {
+            btnReset.addEventListener('click', () => {
+                playClickSound();
+                fetch('/api/xai/attribution')
+                    .then(res => res.json())
+                    .then(data => {
+                        const contributions = data.contributions || [];
+                        const getVal = (featName, fallback) => {
+                            const c = contributions.find(x => x.feature.toLowerCase().includes(featName.toLowerCase()));
+                            return c ? c.value : fallback;
+                        };
+
+                        const cgpa = getVal('Academic CGPA', 8.75);
+                        const projects = getVal('Technical Projects', 3);
+                        const certs = getVal('Verified Certifications', 2);
+                        const skills = getVal('Core Technical Stack', 7);
+                        const exp = getVal('Industry Experience', 3);
+                        const comm = getVal('Interview Communication', 4.0);
+
+                        setSliderValue('sim-input-cgpa', 'sim-val-cgpa', cgpa, v => parseFloat(v).toFixed(2) + ' CGPA');
+                        setSliderValue('sim-input-projects', 'sim-val-projects', projects, v => `${v} Projects`);
+                        setSliderValue('sim-input-certs', 'sim-val-certs', certs, v => `${v} Certifications`);
+                        setSliderValue('sim-input-skills', 'sim-val-skills', skills, v => `${v} Skills`);
+                        setSliderValue('sim-input-exp', 'sim-val-exp', exp, v => `${v} Months`);
+                        setSliderValue('sim-input-comm', 'sim-val-comm', comm, v => `${parseFloat(v).toFixed(1)} / 5.0`);
+
+                        runSimulatorPrediction();
+                        showToast('Sliders synced with active parsed resume!', 'info');
+                    })
+                    .catch(() => {
+                        showToast('Using standard profile baseline.', 'info');
+                    });
+            });
+        }
+    }
+
+    function setSliderValue(inputId, valId, value, formatFn) {
+        const inp = document.getElementById(inputId);
+        const val = document.getElementById(valId);
+        if (inp) inp.value = value;
+        if (val) val.textContent = formatFn(value);
+    }
+
+    function runSimulatorPrediction() {
+        const cgpa = parseFloat(document.getElementById('sim-input-cgpa')?.value || 8.75);
+        const projects_count = parseInt(document.getElementById('sim-input-projects')?.value || 3);
+        const certifications_count = parseInt(document.getElementById('sim-input-certs')?.value || 2);
+        const core_skills_score = parseInt(document.getElementById('sim-input-skills')?.value || 7);
+        const experience_months = parseInt(document.getElementById('sim-input-exp')?.value || 3);
+        const communication_score = parseFloat(document.getElementById('sim-input-comm')?.value || 4.0);
+
+        fetch('/api/simulator/predict', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                student_name: currentUserSession.name,
-                skills: currentStudentSkills
+                cgpa,
+                projects_count,
+                certifications_count,
+                core_skills_score,
+                communication_score,
+                experience_months,
+                extracurricular_score: 3.5
             })
         })
-        .then(res => res.json())
-        .then(data => {
-            if (overallEl) overallEl.textContent = `${data.overall_score}/100`;
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
 
-            const miniBadge = document.getElementById('mini-ats-score-badge');
-            if (miniBadge) miniBadge.textContent = `${data.overall_score}% ATS Fit`;
+                const score = data.simulated_score;
+                const scoreText = document.getElementById('sim-score-text');
+                if (scoreText) scoreText.textContent = `${score}%`;
 
-            const m = data.metrics || {};
-            if (document.getElementById('ats-metric-contact')) document.getElementById('ats-metric-contact').textContent = `${m.contact_info || 100}%`;
-            if (document.getElementById('ats-metric-verbs')) document.getElementById('ats-metric-verbs').textContent = `${m.action_verbs || 88}%`;
-            if (document.getElementById('ats-metric-quant')) document.getElementById('ats-metric-quant').textContent = `${m.quantified_impact || 70}%`;
-            if (document.getElementById('ats-metric-structure')) document.getElementById('ats-metric-structure').textContent = `${m.structure || 95}%`;
-            if (document.getElementById('ats-metric-keywords')) document.getElementById('ats-metric-keywords').textContent = `${m.keyword_density || 85}%`;
+                // Update Radial Gauge Circle
+                const circle = document.getElementById('sim-gauge-circle');
+                if (circle) {
+                    const circumference = 264;
+                    const offset = circumference - (circumference * score / 100);
+                    circle.style.strokeDashoffset = offset;
+                    if (score >= 75) {
+                        circle.style.stroke = '#10b981';
+                    } else if (score >= 50) {
+                        circle.style.stroke = '#f59e0b';
+                    } else {
+                        circle.style.stroke = '#ef4444';
+                    }
+                }
 
-            const strengthsList = document.getElementById('ats-strengths-list');
-            if (strengthsList) {
-                strengthsList.innerHTML = (data.strengths || []).map(s => `<li>${s}</li>`).join('');
+                // Readiness Badge
+                const badge = document.getElementById('sim-readiness-badge');
+                if (badge) {
+                    badge.className = `badge-readiness ${data.readiness.toLowerCase()}`;
+                    badge.innerHTML = `<i class="fas fa-${data.readiness === 'High' ? 'circle-check' : (data.readiness === 'Medium' ? 'triangle-exclamation' : 'circle-xmark')}"></i> ${data.readiness} Readiness`;
+                }
+
+                // Tier Name & Compensation
+                const tierEl = document.getElementById('sim-tier-name');
+                if (tierEl && data.salary_tier) tierEl.textContent = data.salary_tier.tier_name;
+
+                const stipendEl = document.getElementById('sim-stipend-text');
+                if (stipendEl && data.salary_tier) stipendEl.textContent = data.salary_tier.stipend;
+
+                const ctcEl = document.getElementById('sim-ctc-text');
+                if (ctcEl && data.salary_tier) ctcEl.textContent = data.salary_tier.annual_ctc;
+
+                // Company Shortlist Odds
+                const odds = data.shortlist_odds || {};
+                const setOdds = (txtId, barId, val) => {
+                    const txt = document.getElementById(txtId);
+                    const bar = document.getElementById(barId);
+                    if (txt) txt.textContent = `${val}%`;
+                    if (bar) bar.style.width = `${val}%`;
+                };
+                setOdds('sim-odds-google', 'sim-bar-google', odds.google_meta || 82);
+                setOdds('sim-odds-msft', 'sim-bar-msft', odds.microsoft_amazon || 88);
+                setOdds('sim-odds-startups', 'sim-bar-startups', odds.unicorn_startups || 94);
+
+                // Highest ROI Recommendation
+                const roi = data.highest_roi_move;
+                if (roi) {
+                    const actEl = document.getElementById('sim-roi-action');
+                    const sumEl = document.getElementById('sim-roi-summary');
+                    if (actEl) actEl.textContent = `${roi.action} (${roi.gain} boost)`;
+                    if (sumEl) sumEl.textContent = roi.summary;
+                }
+            })
+            .catch(err => {
+                console.error("Simulator prediction error:", err);
+            });
+    }
+
+    // =========================================================================
+    // FEATURE 2: EXPLAINABLE AI (XAI) ATTRIBUTION & ATS RESUME HEATMAP
+    // =========================================================================
+    let isXaiInitialized = false;
+
+    function initXaiInspector() {
+        if (!isXaiInitialized) {
+            setupXaiSubtabs();
+            isXaiInitialized = true;
+        }
+        fetchXaiAttributionData();
+    }
+
+    function setupXaiSubtabs() {
+        const subtabBtns = document.querySelectorAll('.xai-subtab-btn');
+        const contents = {
+            attr: document.getElementById('xai-subtab-attr'),
+            heatmap: document.getElementById('xai-subtab-heatmap'),
+            global: document.getElementById('xai-subtab-global')
+        };
+
+        subtabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                playClickSound();
+                subtabBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.style.background = 'rgba(255,255,255,0.04)';
+                    b.style.borderColor = 'var(--border-color)';
+                    b.style.color = 'var(--text-primary)';
+                });
+                btn.classList.add('active');
+                btn.style.background = 'rgba(99, 102, 241, 0.15)';
+                btn.style.borderColor = 'rgba(99, 102, 241, 0.4)';
+                btn.style.color = 'var(--accent-purple)';
+
+                const tabKey = btn.dataset.subtab;
+                Object.keys(contents).forEach(k => {
+                    if (contents[k]) contents[k].style.display = (k === tabKey) ? 'block' : 'none';
+                });
+
+                // Resize charts upon tab switch
+                if (tabKey === 'attr' && xaiAttributionChart) xaiAttributionChart.resize();
+                if (tabKey === 'global' && xaiGlobalRadarChart) xaiGlobalRadarChart.resize();
+            });
+        });
+
+        const refreshBtn = document.getElementById('btn-xai-refresh');
+        if (refreshBtn) {
+            refreshBtn.addEventListener('click', () => {
+                playClickSound();
+                fetchXaiAttributionData();
+                showToast('Model attributions re-computed.', 'info');
+            });
+        }
+    }
+
+    function fetchXaiAttributionData() {
+        fetch('/api/xai/attribution')
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
+
+                // 1. Math Formula Header
+                const finalEl = document.getElementById('xai-final-score-val');
+                const baseEl = document.getElementById('xai-base-prior-val');
+                const shiftEl = document.getElementById('xai-net-shift-val');
+
+                const finalScore = data.final_employability_score;
+                const basePrior = data.baseline_expectation;
+                const netShift = (finalScore - basePrior).toFixed(1);
+
+                if (finalEl) finalEl.textContent = `${finalScore}%`;
+                if (baseEl) baseEl.textContent = `${basePrior}%`;
+                if (shiftEl) {
+                    shiftEl.textContent = `${netShift >= 0 ? '+' : ''}${netShift}%`;
+                    shiftEl.style.color = netShift >= 0 ? 'var(--accent-green)' : '#ef4444';
+                }
+
+                // 2. Local Attribution Horizontal Waterfall Chart
+                renderXaiAttributionChart(data.contributions || []);
+
+                // 3. Positive Score Drivers List
+                const posContainer = document.getElementById('xai-positive-list');
+                if (posContainer) {
+                    posContainer.innerHTML = '';
+                    const posItems = (data.positive_factors || []).slice(0, 4);
+                    if (posItems.length === 0) {
+                        posContainer.innerHTML = '<div style="color:var(--text-muted);">No significant positive drivers detected.</div>';
+                    } else {
+                        posItems.forEach(item => {
+                            const d = document.createElement('div');
+                            d.style.cssText = 'background: rgba(16, 185, 129, 0.08); border-left: 3px solid #10b981; padding: 0.5rem 0.75rem; border-radius: 4px;';
+                            d.innerHTML = `
+                                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--text-primary);">
+                                    <span>${item.feature}</span>
+                                    <span style="color:#10b981; font-weight:700;">+${item.delta}%</span>
+                                </div>
+                                <div style="color:var(--text-secondary); font-size:0.72rem; margin-top:0.2rem; line-height:1.4;">${item.explanation}</div>
+                            `;
+                            posContainer.appendChild(d);
+                        });
+                    }
+                }
+
+                // 4. Negative Gaps / Drags List
+                const negContainer = document.getElementById('xai-negative-list');
+                if (negContainer) {
+                    negContainer.innerHTML = '';
+                    const negItems = (data.negative_drags || []).slice(0, 4);
+                    if (negItems.length === 0) {
+                        negContainer.innerHTML = '<div style="color:var(--text-muted); font-size:0.75rem;">All monitored levers exceed baseline thresholds!</div>';
+                    } else {
+                        negItems.forEach(item => {
+                            const d = document.createElement('div');
+                            d.style.cssText = 'background: rgba(239, 68, 68, 0.08); border-left: 3px solid #ef4444; padding: 0.5rem 0.75rem; border-radius: 4px;';
+                            d.innerHTML = `
+                                <div style="display:flex; justify-content:space-between; font-weight:600; color:var(--text-primary);">
+                                    <span>${item.feature}</span>
+                                    <span style="color:#ef4444; font-weight:700;">${item.delta}%</span>
+                                </div>
+                                <div style="color:var(--text-secondary); font-size:0.72rem; margin-top:0.2rem; line-height:1.4;">${item.explanation}</div>
+                            `;
+                            negContainer.appendChild(d);
+                        });
+                    }
+                }
+
+                // 5. ATS Heatmap Zones Grid
+                const atsInfo = data.ats_readiness || {};
+                const atsScoreEl = document.getElementById('xai-ats-score-text');
+                if (atsScoreEl) atsScoreEl.textContent = `${atsInfo.overall_score || 88} / 100`;
+
+                const zonesGrid = document.getElementById('xai-heatmap-zones-grid');
+                if (zonesGrid && atsInfo.heatmap_zones) {
+                    zonesGrid.innerHTML = '';
+                    atsInfo.heatmap_zones.forEach(zone => {
+                        const card = document.createElement('div');
+                        card.className = 'card col-4';
+                        card.style.cssText = 'padding: 1rem; border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; gap: 0.75rem;';
+
+                        const badgeColor = zone.status === 'PASS' ? '#10b981' : (zone.status === 'OPTIMAL' ? '#3b82f6' : '#f59e0b');
+                        const badgeBg = zone.status === 'PASS' ? 'rgba(16, 185, 129, 0.15)' : (zone.status === 'OPTIMAL' ? 'rgba(59, 130, 246, 0.15)' : 'rgba(245, 158, 11, 0.15)');
+
+                        card.innerHTML = `
+                            <div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                    <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">${zone.section}</span>
+                                    <span style="background: ${badgeBg}; color: ${badgeColor}; font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 4px;">${zone.status} (${zone.score}%)</span>
+                                </div>
+                                <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.25rem;">${zone.finding}</div>
+                                <div style="font-size: 0.72rem; color: var(--text-secondary); line-height: 1.4;">${zone.recommendation}</div>
+                            </div>
+                        `;
+                        zonesGrid.appendChild(card);
+                    });
+                }
+
+                // 6. Global Feature Importances Radar & Table
+                renderXaiGlobalImportances(data.global_importances || []);
+            })
+            .catch(err => {
+                console.error("XAI attribution fetch error:", err);
+            });
+    }
+
+    function renderXaiAttributionChart(contributions) {
+        const colors = getChartThemeColors();
+        const ctx = document.getElementById('xaiAttributionChart');
+        if (!ctx) return;
+
+        if (xaiAttributionChart) xaiAttributionChart.destroy();
+
+        const sorted = [...contributions].sort((a, b) => b.delta - a.delta);
+        const labels = sorted.map(c => c.label);
+        const deltas = sorted.map(c => c.delta);
+        const bgColors = deltas.map(d => d >= 0 ? 'rgba(16, 185, 129, 0.75)' : 'rgba(239, 68, 68, 0.75)');
+        const borderColors = deltas.map(d => d >= 0 ? '#10b981' : '#ef4444');
+
+        xaiAttributionChart = new Chart(ctx.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Attribution Delta (vs Median Baseline %)',
+                    data: deltas,
+                    backgroundColor: bgColors,
+                    borderColor: borderColors,
+                    borderWidth: 1.5,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: { color: colors.gridColor },
+                        ticks: {
+                            color: colors.textColor,
+                            callback: v => `${v >= 0 ? '+' : ''}${v}%`
+                        }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: colors.textColor, font: { family: 'Inter', size: 11, weight: '500' } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function (ctx) {
+                                const val = ctx.raw;
+                                return ` Attribution Shift: ${val >= 0 ? '+' : ''}${val}%`;
+                            }
+                        }
+                    }
+                }
             }
+        });
+    }
 
-            const improvementsList = document.getElementById('ats-improvements-list');
-            if (improvementsList) {
-                improvementsList.innerHTML = (data.improvements || []).map(imp => `<li>${imp}</li>`).join('');
-            }
+    function renderXaiGlobalImportances(importances) {
+        const colors = getChartThemeColors();
+        const radarCanvas = document.getElementById('xaiGlobalRadarChart');
+        if (radarCanvas) {
+            if (xaiGlobalRadarChart) xaiGlobalRadarChart.destroy();
 
-            const bulletsWrap = document.getElementById('ats-bullet-suggestions');
-            if (bulletsWrap) {
-                bulletsWrap.innerHTML = '';
-                (data.bullet_upgrades || []).forEach(b => {
+            xaiGlobalRadarChart = new Chart(radarCanvas.getContext('2d'), {
+                type: 'radar',
+                data: {
+                    labels: importances.map(i => i.feature),
+                    datasets: [{
+                        label: 'Random Forest Feature Importance (%)',
+                        data: importances.map(i => i.importance_pct),
+                        borderColor: 'rgba(99, 102, 241, 1)',
+                        backgroundColor: 'rgba(99, 102, 241, 0.2)',
+                        pointBackgroundColor: 'rgba(99, 102, 241, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            grid: { color: colors.gridColor },
+                            angleLines: { color: colors.angleLineColor },
+                            pointLabels: { color: colors.textColor, font: { family: 'Inter', size: 10, weight: '600' } },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: colors.textColor } }
+                    }
+                }
+            });
+        }
+
+        const tableBody = document.getElementById('xai-global-table-body');
+        if (tableBody) {
+            tableBody.innerHTML = '';
+            importances.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.style.cssText = 'border-bottom: 1px solid var(--border-color);';
+
+                let catBadge = '<span style="color:var(--accent-green); font-weight:600;">High Weight</span>';
+                if (item.importance_pct < 10) catBadge = '<span style="color:var(--text-muted);">Auxiliary</span>';
+                else if (item.importance_pct < 18) catBadge = '<span style="color:var(--accent-blue); font-weight:600;">Moderate Weight</span>';
+
+                tr.innerHTML = `
+                    <td style="padding: 0.55rem 0.4rem; font-weight: 700; color: var(--text-muted);">#${idx + 1}</td>
+                    <td style="padding: 0.55rem 0.4rem; font-weight: 600; color: var(--text-primary);">${item.feature}</td>
+                    <td style="padding: 0.55rem 0.4rem; font-weight: 700; color: var(--accent-purple);">${item.importance_pct}%</td>
+                    <td style="padding: 0.55rem 0.4rem;">${catBadge}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+    }
+
+    // Helper: Quick launcher buttons connection
+    function connectQuickLauncherButtons() {
+        const switchTab = (tabName) => {
+            const btn = document.querySelector(`.menu-btn[data-tab="${tabName}"]`);
+            if (btn) btn.click();
+        };
+
+        const btnTopWhatIf = document.getElementById('btn-top-what-if');
+        if (btnTopWhatIf) btnTopWhatIf.addEventListener('click', () => switchTab('what-if-simulator-panel'));
+
+        const btnLaunchSimQuick = document.getElementById('btn-launch-simulator-quick');
+        if (btnLaunchSimQuick) btnLaunchSimQuick.addEventListener('click', () => switchTab('what-if-simulator-panel'));
+
+        const btnTopXai = document.getElementById('btn-top-xai');
+        if (btnTopXai) btnTopXai.addEventListener('click', () => switchTab('xai-ats-panel'));
+
+        const btnInspectXaiQuick = document.getElementById('btn-inspect-xai-quick');
+        if (btnInspectXaiQuick) btnInspectXaiQuick.addEventListener('click', () => switchTab('xai-ats-panel'));
+    }
+
+    connectQuickLauncherButtons();
+
+    // =========================================================================
+    // RECRUITER DESK ENHANCEMENTS: FUNNEL, DOSSIER & BATCH INVITE
+    // =========================================================================
+    function fetchRecruiterFunnel() {
+        fetch('/api/recruiter/funnel_stats')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById('recruiter-funnel-steps');
+                if (!container || !data.funnel) return;
+                container.innerHTML = '';
+
+                data.funnel.forEach((step, idx) => {
                     const card = document.createElement('div');
-                    card.style.cssText = 'background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.65rem 0.85rem;';
+                    card.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.65rem 0.85rem; text-align: center; position: relative;';
                     card.innerHTML = `
-                        <div style="font-size:0.75rem; color:var(--text-secondary); text-decoration: line-through; margin-bottom: 0.25rem;">${b.original}</div>
-                        <div style="font-size:0.8rem; color:var(--accent-green); font-weight:500; display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-                            <span>${b.upgraded}</span>
-                            <button class="btn-secondary copy-bullet-btn" style="padding:0.2rem 0.5rem; font-size:0.7rem; white-space:nowrap;"><i class="fas fa-copy"></i> Copy</button>
+                        <div style="font-size: 0.68rem; text-transform: uppercase; font-weight: 700; color: var(--text-muted);">${step.stage}</div>
+                        <div style="font-size: 1.35rem; font-weight: 800; color: ${step.color}; margin: 0.2rem 0;">${step.count}</div>
+                        <div style="font-size: 0.68rem; font-weight: 600; color: var(--text-secondary); background: rgba(255,255,255,0.05); padding: 0.1rem 0.4rem; border-radius: 4px; display: inline-block;">
+                            ${idx === 0 ? 'Baseline' : `${step.rate} Conv.`}
                         </div>
-                        <div style="font-size:0.7rem; color:var(--accent-blue); margin-top:0.2rem;"><i class="fas fa-bolt"></i> ${b.impact}</div>
                     `;
-                    card.querySelector('.copy-bullet-btn').addEventListener('click', () => {
-                        navigator.clipboard.writeText(b.upgraded);
-                        showToast('Upgraded bullet point copied to clipboard!', 'success');
-                    });
-                    bulletsWrap.appendChild(card);
+                    container.appendChild(card);
                 });
-            }
+            })
+            .catch(err => console.error("Funnel fetch error:", err));
+    }
+
+    let activeDossierEmail = null;
+    let activeDossierIntId = null;
+
+    function openCandidateDossier(email, intId) {
+        activeDossierEmail = email;
+        activeDossierIntId = intId;
+
+        fetch('/api/recruiter/candidate_dossier', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ student_email: email, internship_id: parseInt(intId) })
         })
-        .catch(err => {
-            console.error('ATS scan error:', err);
-            if (overallEl) overallEl.textContent = '88/100';
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) return;
+
+                const c = data.candidate;
+                document.getElementById('dossier-cand-name').textContent = c.name;
+                document.getElementById('dossier-cand-meta').textContent = `Target: ${c.target_role} • ${c.company}`;
+                document.getElementById('dossier-match-badge').textContent = `Match: ${c.match_score}%`;
+                document.getElementById('dossier-cgpa-badge').textContent = `CGPA: ${c.cgpa}`;
+                document.getElementById('dossier-verdict-badge').textContent = data.readiness_verdict;
+
+                const stageSel = document.getElementById('dossier-stage-select');
+                if (stageSel) stageSel.value = c.status;
+
+                // Matched skills
+                const matchedDiv = document.getElementById('dossier-matched-skills');
+                if (matchedDiv) {
+                    matchedDiv.innerHTML = (data.skills_matched || []).map(s =>
+                        `<span style="background: rgba(16, 185, 129, 0.15); color: #10b981; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px;">✓ ${s}</span>`
+                    ).join('');
+                }
+
+                // Missing skills
+                const missingDiv = document.getElementById('dossier-missing-skills');
+                if (missingDiv) {
+                    missingDiv.innerHTML = (data.missing_skills || []).map(s =>
+                        `<span style="background: rgba(239, 68, 68, 0.15); color: #ef4444; font-size: 0.72rem; font-weight: 600; padding: 0.15rem 0.5rem; border-radius: 4px;">⚠ ${s}</span>`
+                    ).join('');
+                }
+
+                // 5 Questions
+                const qDiv = document.getElementById('dossier-questions-container');
+                if (qDiv && data.tailored_questions) {
+                    qDiv.innerHTML = '';
+                    data.tailored_questions.forEach((q, idx) => {
+                        const card = document.createElement('div');
+                        card.style.cssText = 'background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.85rem 1rem;';
+                        card.innerHTML = `
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.35rem;">
+                                <span style="font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--accent-purple);">Question ${idx + 1} • ${q.category}</span>
+                            </div>
+                            <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-primary); line-height: 1.45; margin-bottom: 0.45rem;">
+                                "${q.question}"
+                            </div>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary); background: rgba(59, 130, 246, 0.06); border-left: 2px solid var(--accent-blue); padding: 0.35rem 0.6rem; border-radius: 4px;">
+                                <strong style="color: var(--accent-blue);">Evaluation Rubric:</strong> ${q.rubric}
+                            </div>
+                        `;
+                        qDiv.appendChild(card);
+                    });
+                }
+
+                const modal = document.getElementById('candidate-fit-dossier-modal');
+                if (modal) modal.style.display = 'block';
+            })
+            .catch(err => console.error("Dossier load error:", err));
+    }
+
+    const dossierStageSelect = document.getElementById('dossier-stage-select');
+    if (dossierStageSelect) {
+        dossierStageSelect.addEventListener('change', () => {
+            if (!activeDossierEmail || !activeDossierIntId) return;
+            const newStatus = dossierStageSelect.value;
+            updateCandidateStatus(activeDossierEmail, activeDossierIntId, newStatus);
+            showToast(`Status updated to ${newStatus}`, 'success');
+            fetchRecruiterCandidates();
         });
     }
 
-    const atsModalCloseBtn = document.getElementById('ats-modal-close-btn');
-    if (atsModalCloseBtn) {
-        atsModalCloseBtn.addEventListener('click', () => {
-            const modal = document.getElementById('ats-scanner-modal');
-            if (modal) modal.style.display = 'none';
+    const dossierCloseBtn = document.getElementById('candidate-dossier-close-btn');
+    if (dossierCloseBtn) {
+        dossierCloseBtn.addEventListener('click', () => {
+            const m = document.getElementById('candidate-fit-dossier-modal');
+            if (m) m.style.display = 'none';
         });
     }
 
-    const btnOpenAtsScanner = document.getElementById('btn-open-ats-scanner');
-    if (btnOpenAtsScanner) btnOpenAtsScanner.addEventListener('click', openAtsScanner);
+    // Batch Interview Invite Modal Wiring
+    const btnOpenBatchModal = document.getElementById('btn-batch-invite-modal');
+    const batchModal = document.getElementById('batch-invite-email-modal');
+    const batchCloseBtn = document.getElementById('batch-invite-close-btn');
+    const btnBatchCancel = document.getElementById('btn-batch-cancel');
+    const btnBatchConfirm = document.getElementById('btn-batch-confirm-send');
 
-    const btnTopAtsScanner = document.getElementById('btn-top-ats-scanner');
-    if (btnTopAtsScanner) btnTopAtsScanner.addEventListener('click', openAtsScanner);
+    if (btnOpenBatchModal && batchModal) {
+        btnOpenBatchModal.addEventListener('click', () => {
+            const checked = document.querySelectorAll('.candidate-checkbox:checked');
+            if (checked.length === 0) return;
 
-    // ----------------- 2. 1-Click Role-Specific Resume Tailoring -----------------
-    function openTailorResume(company, role, skills) {
-        const modal = document.getElementById('tailor-resume-modal');
-        if (!modal) return;
-        modal.style.display = 'block';
+            document.getElementById('batch-modal-count-text').textContent = `${checked.length} candidates`;
+            const names = [];
+            checked.forEach(cb => {
+                const tr = cb.closest('tr');
+                if (tr) {
+                    const nameEl = tr.querySelector('td:nth-child(2) div:first-child');
+                    if (nameEl) names.push(nameEl.textContent);
+                }
+            });
+            document.getElementById('batch-recipients-names').textContent = names.join(', ');
+            batchModal.style.display = 'block';
+        });
+    }
 
-        const roleEl = document.getElementById('tailor-target-role');
-        if (roleEl) roleEl.textContent = `${role} • ${company}`;
+    if (batchCloseBtn) batchCloseBtn.addEventListener('click', () => batchModal.style.display = 'none');
+    if (btnBatchCancel) btnBatchCancel.addEventListener('click', () => batchModal.style.display = 'none');
 
-        const summaryEl = document.getElementById('tailor-summary-output');
-        if (summaryEl) summaryEl.value = 'Generating company-tailored resume summary...';
+    if (btnBatchConfirm) {
+        btnBatchConfirm.addEventListener('click', () => {
+            const checked = document.querySelectorAll('.candidate-checkbox:checked');
+            const emails = [];
+            const ids = [];
+            checked.forEach(cb => {
+                emails.push(cb.dataset.email);
+                ids.push(parseInt(cb.dataset.id));
+            });
 
-        const skillsWrap = document.getElementById('tailor-skills-chips');
-        if (skillsWrap) skillsWrap.innerHTML = '<span style="font-size:0.75rem; color:var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Prioritizing target tech stack...</span>';
+            if (emails.length === 0) return;
 
-        const bulletsWrap = document.getElementById('tailor-bullet-points');
-        if (bulletsWrap) bulletsWrap.innerHTML = '<div style="font-size:0.75rem; color:var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Aligning experience bullets...</div>';
+            btnBatchConfirm.disabled = true;
+            btnBatchConfirm.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Dispatching...';
 
-        fetch('/api/tailor-resume', {
+            fetch('/api/apply/bulk_update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    emails: emails,
+                    internship_ids: ids,
+                    status: 'Interviewing'
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    btnBatchConfirm.disabled = false;
+                    btnBatchConfirm.innerHTML = '<i class="fas fa-paper-plane"></i> Confirm & Dispatch Real-Time Invites';
+                    batchModal.style.display = 'none';
+
+                    triggerCelebrationConfetti();
+                    showToast(`Successfully dispatched interview invitations to ${emails.length} candidates!`, 'success');
+                    fetchRecruiterCandidates();
+                })
+                .catch(err => {
+                    btnBatchConfirm.disabled = false;
+                    btnBatchConfirm.innerHTML = '<i class="fas fa-paper-plane"></i> Confirm & Dispatch Real-Time Invites';
+                    alert('Error dispatching batch invitations: ' + err.message);
+                });
+        });
+    }
+
+    // =========================================================================
+    // UNIVERSITY DIRECTOR ENHANCEMENTS: CURRICULUM GAP, AT-RISK & NAAC
+    // =========================================================================
+    function fetchCurriculumGapAnalysis() {
+        fetch('/api/university/curriculum_gap')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.querySelector('#curriculum-gap-table tbody');
+                if (!tbody || !data.curriculum_gaps) return;
+                tbody.innerHTML = '';
+
+                data.curriculum_gaps.forEach(item => {
+                    const tr = document.createElement('tr');
+
+                    let pBadge = '<span style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem;">ALIGNED</span>';
+                    if (item.gap_priority === 'CRITICAL') {
+                        pBadge = '<span style="background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem;">CRITICAL GAP</span>';
+                    } else if (item.gap_priority === 'HIGH') {
+                        pBadge = '<span style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem;">HIGH GAP</span>';
+                    } else if (item.gap_priority === 'EMERGING') {
+                        pBadge = '<span style="background: rgba(99, 102, 241, 0.15); color: var(--accent-purple); padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 700; font-size: 0.7rem;">EMERGING GAP</span>';
+                    }
+
+                    tr.innerHTML = `
+                        <td style="font-weight: 600; color: var(--text-primary);">${item.domain}</td>
+                        <td>
+                            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-secondary); margin-bottom:0.2rem;">
+                                <span>Corporate Demand</span>
+                                <strong style="color:var(--accent-blue);">${item.industry_demand}%</strong>
+                            </div>
+                            <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+                                <div style="height:100%; width:${item.industry_demand}%; background:var(--accent-blue);"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-secondary); margin-bottom:0.2rem;">
+                                <span>Curriculum Coverage</span>
+                                <strong style="color:${item.syllabus_coverage === 0 ? '#ef4444' : '#10b981'};">${item.syllabus_coverage}%</strong>
+                            </div>
+                            <div style="height:6px; background:rgba(255,255,255,0.06); border-radius:3px; overflow:hidden;">
+                                <div style="height:100%; width:${item.syllabus_coverage}%; background:${item.syllabus_coverage === 0 ? '#ef4444' : '#10b981'};"></div>
+                            </div>
+                        </td>
+                        <td>${pBadge}</td>
+                        <td style="font-size: 0.74rem; color: var(--text-secondary); line-height: 1.4;">${item.bos_action}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            })
+            .catch(err => console.error("Curriculum gap error:", err));
+    }
+
+    function fetchAtRiskCohort() {
+        fetch('/api/university/at_risk_cohort')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.querySelector('#at-risk-cohort-table tbody');
+                if (!tbody || !data.students) return;
+                tbody.innerHTML = '';
+
+                data.students.forEach(st => {
+                    const tr = document.createElement('tr');
+                    const isAssigned = st.remedial_status.includes('Active');
+
+                    tr.innerHTML = `
+                        <td style="font-weight: 600;">
+                            <div style="color: var(--text-primary);">${st.name}</div>
+                            <div style="font-size: 0.72rem; color: var(--text-secondary);">${st.email}</div>
+                        </td>
+                        <td><span style="color: #ef4444; font-weight: 700;">${st.cgpa}</span></td>
+                        <td><span class="score-badge" style="border-color: rgba(239,68,68,0.3); color: #ef4444;">${st.match_score}%</span></td>
+                        <td>
+                            <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                                ${(st.missing_skills || []).map(sk => `<span style="background:rgba(239,68,68,0.1); color:#ef4444; font-size:0.68rem; padding:0.1rem 0.4rem; border-radius:3px;">${sk}</span>`).join('')}
+                            </div>
+                        </td>
+                        <td>
+                            <span class="at-risk-status-pill" style="font-size:0.7rem; font-weight:600; color:${isAssigned ? '#10b981' : '#f59e0b'};">
+                                ${st.remedial_status}
+                            </span>
+                        </td>
+                        <td style="font-size:0.75rem; color:var(--text-secondary);" class="assigned-mentor-cell">${st.assigned_mentor}</td>
+                        <td>
+                            <button class="btn-primary btn-assign-remedial" style="padding: 0.3rem 0.65rem; font-size: 0.72rem; border-radius: 6px; cursor: pointer; ${isAssigned ? 'background: rgba(16,185,129,0.2); color:#10b981; border:1px solid #10b981;' : ''}" data-email="${st.email}" ${isAssigned ? 'disabled' : ''}>
+                                ${isAssigned ? '<i class="fas fa-check"></i> Remediation Active' : '<i class="fas fa-shield-halved"></i> Assign Mentor & Sprint'}
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                document.querySelectorAll('.btn-assign-remedial:not([disabled])').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        assignRemedialSprint(btn.dataset.email, btn);
+                    });
+                });
+            })
+            .catch(err => console.error("At-risk cohort error:", err));
+    }
+
+    function assignRemedialSprint(email, btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Assigning...';
+
+        fetch('/api/university/assign_remedial', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                company: company,
-                role: role,
-                required_skills: skills,
-                candidate_name: currentUserSession.name,
-                current_skills: currentStudentSkills
+                student_email: email,
+                mentor_name: 'Dr. K. Sharma (Senior Placement Mentor)'
             })
         })
-        .then(res => res.json())
-        .then(data => {
-            if (summaryEl) summaryEl.value = data.tailored_summary;
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    btnEl.innerHTML = '<i class="fas fa-check"></i> Remediation Active';
+                    btnEl.style.background = 'rgba(16,185,129,0.2)';
+                    btnEl.style.color = '#10b981';
+                    btnEl.style.border = '1px solid #10b981';
 
-            if (skillsWrap) {
-                skillsWrap.innerHTML = '';
-                (data.top_skills || []).forEach(sk => {
-                    const chip = document.createElement('span');
-                    chip.className = 'skill-tag matched';
-                    chip.innerHTML = `<i class="fas fa-check"></i> ${sk}`;
-                    skillsWrap.appendChild(chip);
+                    const row = btnEl.closest('tr');
+                    if (row) {
+                        const statusPill = row.querySelector('.at-risk-status-pill');
+                        if (statusPill) {
+                            statusPill.textContent = 'Remediation Active';
+                            statusPill.style.color = '#10b981';
+                        }
+                        const mentorCell = row.querySelector('.assigned-mentor-cell');
+                        if (mentorCell) mentorCell.textContent = 'Dr. K. Sharma';
+                    }
+
+                    showToast(`Faculty mentor & 3-week sprint assigned to ${email}`, 'success');
+                }
+            })
+            .catch(err => {
+                btnEl.disabled = false;
+                btnEl.innerHTML = '<i class="fas fa-shield-halved"></i> Assign Mentor & Sprint';
+                alert('Error assigning remedial track: ' + err.message);
+            });
+    }
+
+    // NAAC / NBA Dossier Modal Wiring
+    const btnOpenNaac = document.getElementById('btn-open-naac-dossier');
+    const naacModal = document.getElementById('naac-dossier-modal');
+    const naacCloseBtn = document.getElementById('naac-dossier-close-btn');
+    const btnPrintNaac = document.getElementById('btn-print-naac-dossier');
+
+    if (btnOpenNaac && naacModal) {
+        btnOpenNaac.addEventListener('click', () => {
+            fetch('/api/university/naac_dossier')
+                .then(res => res.json())
+                .then(data => {
+                    const m = data.criteria_metrics || {};
+                    document.getElementById('naac-audit-id-text').textContent = data.accreditation_id;
+                    document.getElementById('naac-kpi-placement-rate').textContent = `${m.naac_5_2_1_placement_rate}%`;
+                    document.getElementById('naac-kpi-median-ctc').textContent = m.median_ctc;
+                    document.getElementById('naac-kpi-highest-ctc').textContent = m.highest_ctc;
+                    document.getElementById('naac-kpi-placed-count').textContent = `${m.students_placed} / ${m.total_graduating_cohort}`;
+
+                    naacModal.style.display = 'block';
+                })
+                .catch(() => {
+                    naacModal.style.display = 'block';
                 });
-            }
-
-            if (bulletsWrap) {
-                bulletsWrap.innerHTML = '';
-                (data.featured_bullets || []).forEach(b => {
-                    const row = document.createElement('div');
-                    row.style.cssText = 'background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.5rem 0.75rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;';
-                    row.innerHTML = `
-                        <span style="color: var(--text-primary); line-height: 1.4;">${b}</span>
-                        <button class="btn-secondary copy-tailored-bullet" style="padding: 0.2rem 0.45rem; font-size: 0.7rem; white-space: nowrap;"><i class="fas fa-copy"></i> Copy</button>
-                    `;
-                    row.querySelector('.copy-tailored-bullet').addEventListener('click', () => {
-                        navigator.clipboard.writeText(b);
-                        showToast('Bullet copied to clipboard!', 'success');
-                    });
-                    bulletsWrap.appendChild(row);
-                });
-            }
-        })
-        .catch(err => {
-            console.error('Tailor resume error:', err);
-            if (summaryEl) summaryEl.value = 'Failed to generate tailored summary. Please retry.';
         });
     }
 
-    const tailorModalCloseBtn = document.getElementById('tailor-modal-close-btn');
-    if (tailorModalCloseBtn) {
-        tailorModalCloseBtn.addEventListener('click', () => {
-            const modal = document.getElementById('tailor-resume-modal');
-            if (modal) modal.style.display = 'none';
-        });
+    if (naacCloseBtn && naacModal) {
+        naacCloseBtn.addEventListener('click', () => naacModal.style.display = 'none');
     }
 
-    const btnCopyTailoredSummary = document.getElementById('btn-copy-tailored-summary');
-    if (btnCopyTailoredSummary) {
-        btnCopyTailoredSummary.addEventListener('click', () => {
-            const summaryEl = document.getElementById('tailor-summary-output');
-            if (summaryEl && summaryEl.value) {
-                navigator.clipboard.writeText(summaryEl.value);
-                showToast('Tailored Professional Summary copied!', 'success');
-            }
+    if (btnPrintNaac) {
+        btnPrintNaac.addEventListener('click', () => {
+            runScopedPrint('printing-naac');
         });
     }
-
-    // ----------------- 3. Company Placement Intelligence Dossier -----------------
-    function openCompanyDossier(companyName) {
-        const modal = document.getElementById('company-dossier-modal');
-        if (!modal) return;
-        modal.style.display = 'block';
-
-        const nameEl = document.getElementById('dossier-company-name');
-        if (nameEl) nameEl.textContent = `${companyName} Placement Intelligence`;
-
-        const tierEl = document.getElementById('dossier-tier');
-        const stipendEl = document.getElementById('dossier-stipend');
-        const cutoffEl = document.getElementById('dossier-cutoff');
-        const roundsWrap = document.getElementById('dossier-rounds-list');
-        const questionsWrap = document.getElementById('dossier-questions-list');
-        const tipEl = document.getElementById('dossier-pro-tip');
-
-        if (roundsWrap) roundsWrap.innerHTML = '<div style="font-size:0.8rem; color:var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Loading interview workflow...</div>';
-        if (questionsWrap) questionsWrap.innerHTML = '<div style="font-size:0.8rem; color:var(--text-secondary);"><i class="fas fa-spinner fa-spin"></i> Retrieving campus questions...</div>';
-
-        fetch(`/api/company-cheat-sheet/${encodeURIComponent(companyName)}`)
-        .then(res => res.json())
-        .then(data => {
-            const d = data.dossier || data;
-            if (tierEl) tierEl.textContent = d.tier || 'Tier 1 Enterprise';
-            if (stipendEl) stipendEl.textContent = d.stipend || d.average_stipend || '₹60,000 / mo';
-            if (cutoffEl) cutoffEl.textContent = d.cutoff || d.cgpa_cutoff || '7.5+ CGPA';
-
-            if (roundsWrap) {
-                roundsWrap.innerHTML = '';
-                (d.rounds || []).forEach(r => {
-                    const card = document.createElement('div');
-                    card.className = 'dossier-round-card';
-                    card.style.cssText = 'background: rgba(0,0,0,0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.65rem 0.85rem;';
-                    card.innerHTML = `
-                        <div style="font-weight: 700; font-size: 0.84rem; color: var(--accent-blue); margin-bottom: 0.2rem;">${r.round}</div>
-                        <div style="font-size: 0.78rem; color: var(--text-secondary); line-height: 1.4;">${r.focus}</div>
-                    `;
-                    roundsWrap.appendChild(card);
-                });
-            }
-
-            if (questionsWrap) {
-                questionsWrap.innerHTML = '';
-                (d.top_questions || d.questions || []).forEach((q, idx) => {
-                    const qItem = document.createElement('div');
-                    qItem.style.cssText = 'background: rgba(0,0,0,0.02); border-left: 3px solid #ffd700; padding: 0.45rem 0.75rem; border-radius: 0 6px 6px 0; font-size: 0.82rem; color: var(--text-primary);';
-                    qItem.innerHTML = `<strong>Q${idx + 1}:</strong> ${q}`;
-                    questionsWrap.appendChild(qItem);
-                });
-            }
-
-            if (tipEl) tipEl.textContent = d.pro_tip || 'Focus on system design fundamentals and solid time complexity analysis.';
-        })
-        .catch(err => {
-            console.error('Company dossier error:', err);
-        });
-    }
-
-    const dossierModalCloseBtn = document.getElementById('dossier-modal-close-btn');
-    if (dossierModalCloseBtn) {
-        dossierModalCloseBtn.addEventListener('click', () => {
-            const modal = document.getElementById('company-dossier-modal');
-            if (modal) modal.style.display = 'none';
-        });
-    }
-
-    // ----------------- 4. Official Verified Placement Readiness Certificate -----------------
-    function openOfficialCertificate() {
-        const modal = document.getElementById('official-certificate-modal');
-        if (!modal) return;
-        modal.style.display = 'block';
-
-        const candidateName = currentUserSession.name || 'Ritvik Medam';
-        fetch(`/api/certificate/data?student_name=${encodeURIComponent(candidateName)}`)
-        .then(res => res.json())
-        .then(data => {
-            const nameEl = document.getElementById('cert-full-student-name');
-            if (nameEl) nameEl.textContent = data.student_name;
-
-            const tierEl = document.getElementById('cert-tier-level');
-            if (tierEl) tierEl.textContent = data.tier_level;
-
-            const skillsRow = document.getElementById('cert-skills-badge-row');
-            if (skillsRow) {
-                skillsRow.innerHTML = '';
-                (data.skills || []).forEach(sk => {
-                    const badge = document.createElement('span');
-                    badge.style.cssText = 'background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;';
-                    badge.textContent = `✓ ${sk}`;
-                    skillsRow.appendChild(badge);
-                });
-            }
-
-            const dateEl = document.getElementById('cert-issued-date');
-            if (dateEl) dateEl.textContent = `Date: ${data.issued_date}`;
-
-            const idEl = document.getElementById('cert-credential-id');
-            if (idEl) idEl.textContent = `ID: ${data.credential_id}`;
-        })
-        .catch(err => {
-            console.error('Certificate fetch error:', err);
-        });
-    }
-
-    const officialCertCloseBtn = document.getElementById('official-cert-close-btn');
-    if (officialCertCloseBtn) {
-        officialCertCloseBtn.addEventListener('click', () => {
-            const modal = document.getElementById('official-certificate-modal');
-            if (modal) modal.style.display = 'none';
-        });
-    }
-
-    const btnPrintCert = document.getElementById('btn-print-official-certificate');
-    if (btnPrintCert) {
-        btnPrintCert.addEventListener('click', () => {
-            window.print();
-        });
-    }
-
-    const btnOpenCert = document.getElementById('btn-open-certificate');
-    if (btnOpenCert) btnOpenCert.addEventListener('click', openOfficialCertificate);
-
-    const btnTopCert = document.getElementById('btn-top-certificate');
-    if (btnTopCert) btnTopCert.addEventListener('click', openOfficialCertificate);
-
-    // Global Modal Backdrop Click Handler
-    window.addEventListener('click', (e) => {
-        ['ats-scanner-modal', 'tailor-resume-modal', 'company-dossier-modal', 'official-certificate-modal'].forEach(id => {
-            const m = document.getElementById(id);
-            if (m && e.target === m) {
-                m.style.display = 'none';
-            }
-        });
-    });
 });

@@ -1257,23 +1257,23 @@ h1, h2, h3, h4 {
         margin: 15mm 20mm;
     }
 
-    /* Hide everything on the page except the preview container */
-    body > :not(#app-container),
-    #auth-container,
-    #app-container aside,
-    #app-container .app-workspace header,
-    #app-container .app-workspace .panel-header,
-    #resume-form-col,
-    .dashboard-panel:not(#resume-builder-panel),
-    #app-container .app-workspace .terminal-header,
-    #transcript-modal,
-    #notif-dropdown,
-    #applications-timeline-container,
-    #radar-chart-container,
-    .chatbot-trigger,
-    .chatbot-window,
-    #chatbot-float-trigger,
-    #chatbot-window {
+    /* Hide everything on the page except the preview container when printing resume */
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) > :not(#app-container),
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #auth-container,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #app-container aside,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #app-container .app-workspace header,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #app-container .app-workspace .panel-header,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #resume-form-col,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) .dashboard-panel:not(#resume-builder-panel),
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #app-container .app-workspace .terminal-header,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #transcript-modal,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #notif-dropdown,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #applications-timeline-container,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #radar-chart-container,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) .chatbot-trigger,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) .chatbot-window,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #chatbot-float-trigger,
+    body:not(.printing-naac):not(.printing-cover-letter):not(.printing-passport) #chatbot-window {
         display: none !important;
     }
 
@@ -1304,7 +1304,8 @@ h1, h2, h3, h4 {
     #resume-preview-card {
         display: block !important;
         width: 100% !important;
-        height: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
         margin: 0 !important;
         margin-left: 0 !important;
         margin-right: 0 !important;
@@ -1327,6 +1328,8 @@ h1, h2, h3, h4 {
         width: 100% !important;
         max-width: 100% !important;
         height: auto !important;
+        aspect-ratio: auto !important;
+        overflow: visible !important;
         margin: 0 !important;
         padding: 10mm !important; /* Professional margins inside the print area */
         box-shadow: none !important;
@@ -2882,18 +2885,53 @@ body.theme-light .tour-location-badge {
 
 /* ================== COVER LETTER PRINTING MEDIA ================== */
 @media print {
-    #cover-letter-paper-container {
+    body.printing-cover-letter * {
+        visibility: hidden !important;
+    }
+    body.printing-cover-letter #cover-letter-paper-container,
+    body.printing-cover-letter #cover-letter-paper-container * {
+        visibility: visible !important;
+    }
+    body.printing-cover-letter #cover-letter-paper-container {
         display: block !important;
         position: absolute !important;
         left: 0 !important;
         top: 0 !important;
         width: 100% !important;
-        height: 100% !important;
+        height: auto !important;
         margin: 0 !important;
         padding: 20mm !important;
         background: #ffffff !important;
         color: #000000 !important;
         z-index: 999999 !important;
+    }
+}
+
+/* ================== PASSPORT PRINTING MEDIA ================== */
+@media print {
+    body.printing-passport * {
+        visibility: hidden !important;
+    }
+    body.printing-passport #passport-modal {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+    }
+    body.printing-passport #passport-modal .modal-content {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
+    body.printing-passport #passport-card-render,
+    body.printing-passport #passport-card-render * {
+        visibility: visible !important;
+    }
+    body.printing-passport #passport-card-render {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 560px !important;
     }
 }
 
@@ -3626,6 +3664,294 @@ body.theme-light #official-cert-render-sheet {
     background: #ffffff !important;
     color: #0f172a !important;
 }
+
+/* =========================================================================
+   WHAT-IF SIMULATOR & EXPLAINABLE AI (XAI) STYLES
+   ========================================================================= */
+
+/* Sliders */
+.sim-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    outline: none;
+    transition: background 0.2s ease;
+    cursor: pointer;
+}
+.sim-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #3b82f6;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease;
+}
+.sim-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.18);
+    background: #2563eb;
+}
+.sim-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #3b82f6;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+}
+
+.sim-preset-btn, .xai-subtab-btn {
+    transition: all 0.2s ease;
+}
+.sim-preset-btn:hover, .xai-subtab-btn:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+/* Light Theme Overrides for Simulator & XAI */
+body.theme-light .sim-slider {
+    background: #cbd5e1 !important;
+}
+body.theme-light .sim-slider::-webkit-slider-thumb {
+    background: #2563eb !important;
+    border-color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3) !important;
+}
+body.theme-light .sim-preset-btn {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+}
+body.theme-light .sim-preset-btn.active {
+    background: #dbeafe !important;
+    border-color: #3b82f6 !important;
+    color: #1d4ed8 !important;
+}
+body.theme-light .xai-subtab-btn {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+    color: #1e293b !important;
+}
+body.theme-light .xai-subtab-btn.active {
+    background: #ede9fe !important;
+    border-color: #7c3aed !important;
+    color: #6d28d9 !important;
+}
+body.theme-light #sim-score-text {
+    color: #0f172a !important;
+}
+body.theme-light #what-if-simulator-panel .card,
+body.theme-light #xai-ats-panel .card {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04) !important;
+}
+body.theme-light #what-if-simulator-panel [style*="background: var(--bg-card-inner"],
+body.theme-light #xai-ats-panel [style*="background: var(--bg-card-inner"] {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+body.theme-light #what-if-simulator-panel [style*="border: 1px solid var(--border-color)"],
+body.theme-light #xai-ats-panel [style*="border: 1px solid var(--border-color)"] {
+    border-color: #e2e8f0 !important;
+}
+body.theme-light #what-if-simulator-panel [style*="background: var(--bg-card)"],
+body.theme-light #xai-ats-panel [style*="background: var(--bg-card)"] {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+/* =========================================================================
+   RECRUITER DESK & UNIVERSITY DIRECTOR ENTERPRISE ENHANCEMENTS
+   ========================================================================= */
+
+/* Recruiter Funnel Telemetry */
+#recruiter-funnel-container {
+    transition: all 0.3s ease;
+}
+#recruiter-funnel-steps > div {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+#recruiter-funnel-steps > div:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-blue) !important;
+    box-shadow: 0 4px 15px rgba(0, 210, 255, 0.12);
+}
+
+/* Candidate Fit Dossier Modal */
+#candidate-fit-dossier-modal .modal-content {
+    animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes modalPopIn {
+    from { opacity: 0; transform: scale(0.96) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+#dossier-questions-container > div {
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+#dossier-questions-container > div:hover {
+    border-color: rgba(155, 81, 224, 0.35) !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Batch Invite Modal */
+#batch-invite-email-modal .modal-content {
+    animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* NAAC / NBA Accreditation Dossier */
+#naac-dossier-modal .modal-content {
+    animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#naac-audit-print-sheet {
+    background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.04), transparent 60%), var(--bg-card);
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Print Styles for NAAC Accreditation Sheet */
+@media print {
+    body.printing-naac * {
+        visibility: hidden !important;
+    }
+    body.printing-naac #naac-dossier-modal {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+    }
+    body.printing-naac #naac-audit-print-sheet,
+    body.printing-naac #naac-audit-print-sheet * {
+        visibility: visible !important;
+    }
+    body.printing-naac #naac-audit-print-sheet {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 24px !important;
+        border: 2px solid #334155 !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+    }
+    body.printing-naac #naac-audit-print-sheet [style*="color: var(--text-primary)"] {
+        color: #0f172a !important;
+    }
+    body.printing-naac #naac-audit-print-sheet [style*="color: var(--text-secondary)"] {
+        color: #475569 !important;
+    }
+}
+
+/* ================== LIGHT THEME OVERRIDES FOR RECRUITER & UNIVERSITY ================== */
+body.theme-light #recruiter-funnel-container {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+body.theme-light #recruiter-funnel-steps > div {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+body.theme-light #recruiter-funnel-steps > div:hover {
+    background: #eff6ff !important;
+    border-color: #3b82f6 !important;
+}
+
+body.theme-light #candidate-fit-dossier-modal .modal-content,
+body.theme-light #batch-invite-email-modal .modal-content,
+body.theme-light #naac-dossier-modal .modal-content {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15) !important;
+}
+
+body.theme-light #dossier-cand-name,
+body.theme-light #batch-modal-count-text,
+body.theme-light #batch-recipients-names {
+    color: #0f172a !important;
+}
+
+body.theme-light #dossier-questions-container > div {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+body.theme-light #dossier-questions-container > div:hover {
+    background: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+}
+
+body.theme-light #candidate-fit-dossier-modal [style*="background: var(--bg-card-inner"],
+body.theme-light #batch-invite-email-modal [style*="background: var(--bg-card-inner"] {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+body.theme-light #dossier-stage-select {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+body.theme-light #naac-audit-print-sheet {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+body.theme-light #curriculum-gap-table,
+body.theme-light #at-risk-cohort-table {
+    background: #ffffff !important;
+}
+body.theme-light #curriculum-gap-table td,
+body.theme-light #at-risk-cohort-table td {
+    color: #0f172a !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+body.theme-light #curriculum-gap-table [style*="background:rgba(255,255,255,0.06)"] {
+    background: #e2e8f0 !important;
+}
+
+/* Light Theme Overrides for Candidate Comparison Modal */
+body.theme-light #candidate-comparison-modal .modal-content {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15) !important;
+}
+body.theme-light .compare-chart-card,
+body.theme-light .compare-table-card,
+body.theme-light .compare-skill-card {
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+body.theme-light #candidate-comparison-modal select {
+    background: #ffffff !important;
+    color: #0f172a !important;
+}
+body.theme-light .compare-matrix-table th {
+    background: #f1f5f9 !important;
+}
+body.theme-light .compare-matrix-table td {
+    color: #0f172a !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+@media (max-width: 768px) {
+    .compare-selector-bar {
+        grid-template-columns: 1fr !important;
+    }
+    #compare-skills-breakdown {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+
 
 
 
